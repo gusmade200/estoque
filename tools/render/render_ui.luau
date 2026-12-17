@@ -69,9 +69,17 @@ local function walk(inst, px, py, pw, ph, depth, clip)
 	op.bgT = inst.BackgroundTransparency
 	for _, c in inst:GetChildren() do
 		if c.ClassName == "UICorner" then
-			op.corner = c.CornerRadius.Offset
+			op.corner = c.CornerRadius.Offset + c.CornerRadius.Scale * math.min(w, h)
 		elseif c.ClassName == "UIStroke" then
-			op.stroke = { color = color(c.Color), thickness = c.Thickness, t = c.Transparency }
+			local st = { color = color(c.Color), thickness = c.Thickness, t = c.Transparency }
+			if c.ApplyStrokeMode.Name == "Contextual" and (inst:IsA("TextLabel") or inst:IsA("TextButton")) then
+				op.textStrokeUi = st
+			else
+				op.stroke = st
+			end
+		elseif c.ClassName == "UIGradient" then
+			local kp = c.Color.Keypoints
+			op.gradient = { top = color(kp[1].Value), bottom = color(kp[#kp].Value), rotation = c.Rotation }
 		end
 	end
 	if inst:IsA("TextLabel") or inst:IsA("TextButton") then
@@ -82,6 +90,7 @@ local function walk(inst, px, py, pw, ph, depth, clip)
 		op.alignY = inst.TextYAlignment.Name
 		op.textStroke = inst.TextStrokeTransparency < 1
 		op.wrap = inst.TextWrapped
+		op.bold = inst.FontFace.Weight.Name ~= "Regular"
 	end
 	if inst:IsA("ImageLabel") or inst:IsA("ImageButton") then
 		op.sprite = inst:GetAttribute("Sprite")

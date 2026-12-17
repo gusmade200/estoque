@@ -6,6 +6,8 @@ local Sprites = require(script.Parent.Parent.Assets.Sprites)
 local Kit = {}
 
 Kit.scale = 1
+-- Tamanhos de texto da interface foram calibrados para fonte larga; Fredoka precisa de ~30% a mais.
+Kit.textScale = 1.3
 Kit.offsetX = 0
 Kit.offsetY = 0
 
@@ -54,7 +56,20 @@ Kit.theme = {
 	},
 }
 
-Kit.font = Font.new("rbxasset://fonts/families/PressStart2P.json")
+-- Fonte arredondada (Fredoka One, embutida no Roblox). Negrito para títulos e números.
+Kit.font = Font.new("rbxasset://fonts/families/FredokaOne.json")
+Kit.fontBold = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+
+-- string.upper não converte letras acentuadas (UTF-8); esta versão converte as do português.
+local ACCENTS = { ["á"] = "Á", ["à"] = "À", ["â"] = "Â", ["ã"] = "Ã", ["é"] = "É", ["ê"] = "Ê", ["í"] = "Í",
+	["ó"] = "Ó", ["ô"] = "Ô", ["õ"] = "Õ", ["ú"] = "Ú", ["ç"] = "Ç", ["ü"] = "Ü" }
+function Kit.upper(s: string): string
+	local out = s:upper()
+	for lo, up in ACCENTS do
+		out = out:gsub(lo, up)
+	end
+	return out
+end
 
 function Kit.setScreen(w: number, h: number)
 	Kit.scale = math.min(w / 1920, h / 1080)
@@ -105,6 +120,23 @@ function Kit.corner(inst: Instance, px: number?)
 	Kit.new("UICorner", { CornerRadius = UDim.new(0, Kit.S(px or 4)), Parent = inst })
 end
 
+-- Degradê vertical (claro em cima, escuro embaixo) a partir de uma cor base.
+function Kit.gradient(inst: Instance, top: Color3, bottom: Color3, rotation: number?)
+	Kit.new("UIGradient", {
+		Color = ColorSequence.new(top, bottom),
+		Rotation = rotation or 90,
+		Parent = inst,
+	})
+end
+
+function Kit.vgrad(inst: Instance, base: Color3, light: number?, dark: number?)
+	Kit.gradient(inst, base:Lerp(Color3.new(1, 1, 1), light or 0.18), base:Lerp(Color3.new(0, 0, 0), dark or 0.22))
+end
+
+function Kit.pill(inst: Instance)
+	Kit.new("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = inst })
+end
+
 function Kit.stroke(inst: Instance, color: Color3?, thickness: number?, transparency: number?)
 	Kit.new("UIStroke", {
 		Color = color or Kit.theme.outline,
@@ -127,12 +159,14 @@ function Kit.frame(parent: Instance, r: { number }, color: Color3?, transparency
 	return f
 end
 
--- Painel padrão: fundo índigo, borda escura e filete dourado.
+-- Painel padrão: vidro escuro arredondado com degradê e borda clara translúcida.
 function Kit.panel(parent: Instance, r: { number }, opts: any?): Frame
 	opts = opts or {}
-	local f = Kit.frame(parent, r, opts.color or Kit.theme.panel, opts.transparency, opts.name)
-	Kit.corner(f, opts.corner or 4)
-	Kit.stroke(f, opts.stroke or Kit.theme.gold, opts.thickness or 3)
+	local base = opts.color or Kit.theme.panel
+	local f = Kit.frame(parent, r, base, opts.transparency or 0.08, opts.name)
+	Kit.corner(f, opts.corner or 18)
+	Kit.vgrad(f, base, 0.12, 0.25)
+	Kit.stroke(f, opts.stroke or Color3.fromRGB(255, 255, 255), opts.thickness or 2, opts.strokeT or (opts.stroke and 0 or 0.78))
 	return f
 end
 
@@ -143,22 +177,33 @@ function Kit.text(parent: Instance, r: { number }, text: string, opts: any?): Te
 		BackgroundTransparency = 1,
 		Text = text,
 		TextColor3 = opts.color or Kit.theme.text,
-		TextSize = Kit.S(opts.size or 18),
-		FontFace = Kit.font,
+		TextSize = Kit.S((opts.size or 20) * Kit.textScale),
+		FontFace = opts.bold == false and Kit.font or Kit.fontBold,
 		TextXAlignment = opts.align or Enum.TextXAlignment.Left,
 		TextYAlignment = opts.valign or Enum.TextYAlignment.Center,
-		TextStrokeTransparency = opts.stroke == false and 1 or 0,
-		TextStrokeColor3 = Kit.theme.outline,
+		TextStrokeTransparency = 1,
 		TextWrapped = opts.wrap == true,
 		Parent = parent,
 	})
 	place(t, r)
+	if opts.stroke ~= false then
+		-- contorno do texto (UIStroke contextual = contorno das letras)
+		Kit.new("UIStroke", {
+			Color = opts.strokeColor or Kit.theme.outline,
+			Thickness = math.max(1, Kit.S(opts.strokeSize or math.max(1.5, (opts.size or 20) / 9))),
+			ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual,
+			Parent = t,
+		})
+	end
 	return t
 end
 
--- Botão com chanfro inferior (aparência de bloco) e texto com contorno.
+-- Botão arredondado com degradê, brilho no topo e sombra embaixo.
 function Kit.button(parent: Instance, r: { number }, text: string, color: Color3, opts: any?): TextButton
 	opts = opts or {}
+	local radius = opts.corner or math.min(18, r[4] / 2)
+	local shadow = Kit.frame(parent, { r[1], r[2] + 5, r[3], r[4] }, color:Lerp(Color3.new(0, 0, 0), 0.55), 0, "Sombra_" .. text)
+	Kit.corner(shadow, radius)
 	local b = Kit.new("TextButton", {
 		Name = opts.name or ("Botao_" .. text),
 		BackgroundColor3 = color,
@@ -168,19 +213,20 @@ function Kit.button(parent: Instance, r: { number }, text: string, color: Color3
 		Parent = parent,
 	})
 	place(b, r)
-	Kit.corner(b, 4)
-	Kit.stroke(b, Kit.theme.outline, 3)
+	Kit.corner(b, radius)
+	Kit.vgrad(b, color, 0.28, 0.2)
+	Kit.stroke(b, color:Lerp(Color3.new(0, 0, 0), 0.6), 2)
+	local gloss = Kit.frame(b, { 6, 4, r[3] - 12, math.floor(r[4] * 0.42) }, Color3.new(1, 1, 1), 0.78, "Brilho")
+	Kit.corner(gloss, math.max(4, radius - 4))
 	local h = r[4]
-	Kit.frame(b, { 0, h - 8, r[3], 8 }, color:Lerp(Color3.new(0, 0, 0), 0.35), 0, "Chanfro")
-	Kit.frame(b, { 4, 3, r[3] - 8, 4 }, color:Lerp(Color3.new(1, 1, 1), 0.35), 0, "Brilho")
 	local iconW = 0
 	if opts.icon then
 		local s = opts.iconSize or (h - 18)
-		Kit.icon(b, { 12, (h - s) / 2 - 2, s, s }, opts.icon)
+		Kit.icon(b, { 12, (h - s) / 2, s, s }, opts.icon)
 		iconW = s + 8
 	end
-	Kit.text(b, { 8 + iconW, 0, r[3] - 16 - iconW, h - 6 }, text, {
-		size = opts.textSize or 18,
+	Kit.text(b, { 8 + iconW, 0, r[3] - 16 - iconW, h }, text, {
+		size = opts.textSize or 22,
 		align = opts.align or Enum.TextXAlignment.Center,
 		color = opts.textColor,
 		name = "Label",
@@ -213,7 +259,7 @@ end
 -- Barra com fundo, preenchimento e texto opcional. Retorna o frame de preenchimento.
 function Kit.bar(parent: Instance, r: { number }, pct: number, fill: Color3, back: Color3, label: string?, textSize: number?): (Frame, TextLabel?)
 	local bg = Kit.frame(parent, r, back, 0, "Barra")
-	Kit.corner(bg, 2)
+	Kit.pill(bg)
 	Kit.stroke(bg, Kit.theme.outline, 2)
 	local f = Kit.new("Frame", {
 		Name = "Fill",
@@ -222,12 +268,11 @@ function Kit.bar(parent: Instance, r: { number }, pct: number, fill: Color3, bac
 		Size = UDim2.new(math.clamp(pct, 0, 1), 0, 1, 0),
 		Parent = bg,
 	})
-	Kit.corner(f, 2)
-	local shine = Kit.frame(f, { 0, 0, 0, 0 }, fill:Lerp(Color3.new(1, 1, 1), 0.3), 0.2, "Brilho")
-	shine.Size = UDim2.new(1, 0, 0.3, 0)
+	Kit.pill(f)
+	Kit.vgrad(f, fill, 0.3, 0.2)
 	local t = nil
 	if label then
-		t = Kit.text(bg, { 0, 0, r[3], r[4] }, label, { size = textSize or math.floor(r[4] * 0.7), align = Enum.TextXAlignment.Center, name = "Valor" })
+		t = Kit.text(bg, { 0, 0, r[3], r[4] }, label, { size = textSize or math.floor(r[4] * 0.75), align = Enum.TextXAlignment.Center, name = "Valor" })
 	end
 	return f, t
 end
@@ -236,14 +281,16 @@ end
 -- Retorna (janela, área de conteúdo, botão fechar); quem chama conecta os eventos.
 function Kit.window(parent: Instance, title: string, r: { number }): (Frame, Frame, TextButton)
 	local shade = Kit.frame(parent, { -2000, -2000, 6000, 6000 }, Color3.new(0, 0, 0), 0.45, "Sombra")
-	local win = Kit.panel(parent, r, { name = "Janela", color = Kit.theme.panel, thickness = 5 })
+	local win = Kit.panel(parent, r, { name = "Janela", color = Kit.theme.panel, corner = 28, transparency = 0 })
 	win.ZIndex = 5
-	local inner = Kit.frame(win, { 14, 14, r[3] - 28, r[4] - 28 }, Kit.theme.panel, 0, "Conteudo")
-	Kit.stroke(inner, Kit.theme.panelLight, 2)
-	local plate = Kit.panel(win, { r[3] / 2 - 300, -44, 600, 76 }, { color = Kit.theme.gold, stroke = Kit.theme.outline, thickness = 4, name = "Titulo" })
-	Kit.frame(plate, { 6, 58, 588, 12 }, Kit.theme.goldDark, 0, "Chanfro")
-	Kit.text(plate, { 0, 0, 600, 64 }, title, { size = 34, align = Enum.TextXAlignment.Center })
-	local close = Kit.button(win, { r[3] - 70, -30, 84, 70 }, "X", Kit.theme.red, { textSize = 32, name = "Fechar" })
+	local inner = Kit.frame(win, { 18, 70, r[3] - 36, r[4] - 88 }, Kit.theme.inset, 0.35, "Conteudo")
+	Kit.corner(inner, 20)
+	local plate = Kit.frame(win, { r[3] / 2 - 280, -30, 560, 76 }, Kit.theme.gold, 0, "Titulo")
+	Kit.pill(plate)
+	Kit.vgrad(plate, Kit.theme.gold, 0.3, 0.25)
+	Kit.stroke(plate, Kit.theme.goldDark, 3)
+	Kit.text(plate, { 0, 0, 560, 76 }, title, { size = 40, align = Enum.TextXAlignment.Center })
+	local close = Kit.button(win, { r[3] - 62, -22, 68, 68 }, "X", Kit.theme.red, { textSize = 34, name = "Fechar", corner = 34 })
 	return win, inner, close
 end
 

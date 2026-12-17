@@ -14,12 +14,30 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
-FONT = ROOT / "tools/render/fonts/PressStart2P-Regular.ttf"
+FONT = ROOT / "tools/render/fonts/Fredoka.ttf"  # equivalente local da Fredoka One do Roblox
 
 
 @lru_cache(maxsize=None)
-def font(size: int):
-    return ImageFont.truetype(str(FONT), max(6, int(size)))
+def font(size: int, bold: bool = True):
+    f = ImageFont.truetype(str(FONT), max(6, int(size)))
+    try:
+        f.set_variation_by_name("Bold" if bold else "SemiBold")
+    except Exception:
+        pass
+    return f
+
+
+def gradient_fill(size, box, top, bottom, alpha):
+    """Imagem RGBA com degradê vertical dentro de box."""
+    x0, y0, x1, y1 = box
+    h = max(1, y1 - y0 + 1)
+    g = Image.new("RGBA", (max(1, x1 - x0 + 1), h))
+    gd = ImageDraw.Draw(g)
+    for i in range(h):
+        t = i / max(1, h - 1)
+        c = tuple(int(top[k] + (bottom[k] - top[k]) * t) for k in range(3))
+        gd.line([(0, i), (g.width, i)], fill=(*c, alpha))
+    return g
 
 
 @lru_cache(maxsize=None)
@@ -69,7 +87,16 @@ def draw_op(canvas: Image.Image, op):
         if st and st["t"] < 1:
             # limpa o miolo do traço antes de pintar o fundo translúcido
             d.rounded_rectangle(box, radius=r, fill=(0, 0, 0, 0))
-        d.rounded_rectangle(box, radius=r, fill=rgba(op["bg"], op["bgT"]))
+        gr = op.get("gradient")
+        if gr:
+            mask = Image.new("L", canvas.size, 0)
+            ImageDraw.Draw(mask).rounded_rectangle(box, radius=r, fill=255)
+            g = gradient_fill(canvas.size, box, gr["top"], gr["bottom"], int(round(255 * (1 - op["bgT"]))))
+            full = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+            full.paste(g, (box[0], box[1]))
+            layer.paste(full, (0, 0), Image.composite(mask, Image.new("L", canvas.size, 0), mask))
+        else:
+            d.rounded_rectangle(box, radius=r, fill=rgba(op["bg"], op["bgT"]))
     elif st and box:
         d.rounded_rectangle(box, radius=r, fill=(0, 0, 0, 0))
     if op.get("sprite") and box:
@@ -100,7 +127,7 @@ def draw_op(canvas: Image.Image, op):
                 layer.alpha_composite(im, (px, py)) if px >= 0 and py >= 0 else layer.paste(im, (px, py), im)
     text = op.get("text")
     if text:
-        f = font(op["textSize"])
+        f = font(op["textSize"], op.get("bold", True))
         lines = wrap_lines(text, f, w) if op.get("wrap") else [text]
         lh = int(op["textSize"] * 1.25)
         total = lh * len(lines)
@@ -110,9 +137,16 @@ def draw_op(canvas: Image.Image, op):
             lw = f.getlength(line)
             ax = op.get("alignX", "Center")
             tx = x + (w - lw) / 2 if ax == "Center" else (x if ax == "Left" else x + w - lw)
-            sw = max(1, int(op["textSize"] / 9)) if op.get("textStroke") else 0
-            d.text((round(tx), round(ty + i * lh + (lh - op["textSize"]) / 2)), line, font=f,
-                    fill=rgba(op["textColor"]), stroke_width=sw, stroke_fill=(12, 10, 24, 255))
+            ts = op.get("textStrokeUi")
+            if ts and ts["t"] < 1:
+                sw, sc = max(1, int(round(ts["thickness"]))), tuple(ts["color"]) + (255,)
+            elif op.get("textStroke"):
+                sw, sc = 1, (12, 10, 24, 255)
+            else:
+                sw, sc = 0, (0, 0, 0, 0)
+            # Fredoka: compensa a linha de base para centralizar como no Roblox
+            d.text((round(tx), round(ty + i * lh + (lh - op["textSize"]) / 2 - op["textSize"] * 0.12)), line, font=f,
+                    fill=rgba(op["textColor"]), stroke_width=sw, stroke_fill=sc)
     clip = op.get("clip")
     if clip:
         mask = Image.new("L", canvas.size, 0)
