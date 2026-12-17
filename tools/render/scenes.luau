@@ -75,4 +75,54 @@ Scenes.invocar = function(H, client, shared, root)
 	Screens.summon(root, { profile = Profile.view(p), banner = "normal", results = res.results })
 end
 
+Scenes.jogar = function(H, client, shared, root)
+	local HUD = H.require(client.UI.HUD)
+	local Screens = H.require(client.UI.Screens)
+	local vm, _, p = battleVm(H, shared, "guardiao", 0)
+	vm.battle = nil
+	HUD.build(root, vm)
+	local Profile = H.require(shared.Rules.Profile)
+	-- progresso de exemplo: 3 fases vencidas, recorde 14 no Infinito, andar 6 na torre
+	Profile.applyModeResult(p, "d1", "historia", { won = true, chapter = 1, stage = 1, alive = 4, total = 4 }, {}, 1)
+	Profile.applyModeResult(p, "d2", "historia", { won = true, chapter = 1, stage = 2, alive = 3, total = 4 }, {}, 1)
+	Profile.applyModeResult(p, "d3", "historia", { won = true, chapter = 1, stage = 3, alive = 2, total = 4 }, {}, 1)
+	Profile.applyModeResult(p, "d4", "infinito", { won = false, waves = 14 }, {}, 1)
+	p.modes.torre.floor = 5
+	Screens.modes(root, { profile = Profile.view(p), now = 86400 * 3 })
+end
+
+Scenes.infinito = function(H, client, shared, root)
+	local HUD = H.require(client.UI.HUD)
+	local Simulator = H.require(shared.Rules.Battle.Simulator)
+	local Auto = H.require(shared.Rules.Battle.AutoPolicy)
+	local Profile = H.require(shared.Rules.Profile)
+	local Modes = H.require(shared.Rules.Modes)
+	local Rng = H.require(shared.Rules.Rng)
+	local p = Profile.new(1)
+	for _, inst in p.units do
+		inst.level = 30
+	end
+	local spec = Modes.infiniteWave(7, Rng.new(9))
+	local sim = Simulator.new({ seed = 3, heroes = Profile.teamSetup(p), enemies = spec.enemies, pet = p.team.pet })
+	sim:start()
+	for _ = 1, 6 do
+		local st = sim:advance()
+		if st.over then
+			break
+		end
+		sim:act(st.actor.uid, Auto.decide(sim, st.actor))
+	end
+	sim:advance()
+	HUD.build(root, {
+		profile = Profile.view(p),
+		battle = sim:snapshot(),
+		background = spec.background,
+		modeTitle = "ONDA 7",
+		modeSub = ("MODO INFINITO · RODADA %d"):format(sim.round),
+		options = { auto = true, speed = 2, paused = false, speed3 = false },
+		players = 1,
+		selectedUid = 1,
+	})
+end
+
 return Scenes

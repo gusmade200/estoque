@@ -10,7 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Profile = require(Shared.Rules.Profile)
 local Simulator = require(Shared.Rules.Battle.Simulator)
 local Bonds = require(Shared.Rules.Bonds)
-local Encounters = require(Shared.Config.Encounters)
+local ModesConfig = require(Shared.Config.Modes)
 
 local Client = script.Parent
 local Kit = require(Client.UI.Kit)
@@ -33,7 +33,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local state: any = {
 	profile = nil,
 	speed3 = false,
-	battle = nil, -- { id, encounterId, background, snapshot }
+	battle = nil, -- { id, mode, name, background, wave, snapshot }
 	options = { auto = true, speed = 1, paused = false },
 	overlay = nil, -- "heroes" | "summon" | "modes" | "result"
 	banner = "normal",
@@ -102,11 +102,11 @@ local function buildVm(): any
 	}
 	local b = state.battle
 	if b and b.snapshot then
-		local enc = (Encounters :: any)[b.encounterId]
+		local info = (ModesConfig.info :: any)[b.mode]
 		vm.battle = b.snapshot
 		vm.background = b.background
-		vm.modeTitle = enc and enc.bossEncounter and "CHEFE" or "BATALHA"
-		vm.modeSub = ("%s · RODADA %d"):format(Kit.upper(enc and enc.name or ""), b.snapshot.round or 1)
+		vm.modeTitle = b.mode == "infinito" and ("ONDA %d"):format(b.wave or 1) or (info and info.short or "BATALHA")
+		vm.modeSub = ("%s · RODADA %d"):format(Kit.upper(b.name or ""), b.snapshot.round or 1)
 		vm.selectedUid = state.decisionActor or b.snapshot.current
 	else
 		vm.modeTitle = "ACAMPAMENTO"
@@ -117,16 +117,30 @@ local function buildVm(): any
 end
 
 -- telas -------------------------------------------------------------------------------------------
-local function startBattle(encounterId: string)
-	local data, err = call("StartBattle", { encounterId = encounterId, auto = state.options.auto, speed = state.options.speed })
+local function startBattle(mode: string, params: any?)
+	local payload: any = { mode = mode, auto = state.options.auto, speed = state.options.speed }
+	for k, v in params or {} do
+		payload[k] = v
+	end
+	local data, err = call("StartBattle", payload)
 	if not data then
 		toast(err or "não foi possível começar")
 		return
 	end
-	state.battle = { id = data.battleId, encounterId = data.encounter, background = data.background, snapshot = data.state }
+	state.battle = { id = data.battleId, mode = data.mode, name = data.name, background = data.background, wave = data.wave, snapshot = data.state }
 	state.overlay = nil
 	state.result = nil
 	render()
+end
+
+local function leaveBattle()
+	if not state.battle then
+		return
+	end
+	local _, err = call("Forfeit", { battleId = state.battle.id })
+	if err then
+		toast(err)
+	end
 end
 
 local function setOption(key: string, value: any)
@@ -168,31 +182,44 @@ local function decide(actorUid: number)
 end
 
 local function modesWindow(root: Instance)
-	local win, inner, close = Kit.window(root, "JOGAR", { 560, 220, 800, 560 })
-	close.Activated:Connect(function()
+	local refs = Screens.modes(root, { profile = state.profile, now = os.time(), chapter = state.storyChapter })
+	refs.close.Activated:Connect(function()
 		state.overlay = nil
 		render()
 	end)
-	local y = 20
-	for _, id in { "treino", "guardiao" } do
-		local enc = (Encounters :: any)[id]
-		if enc then
-			local cleared = state.profile.cleared and state.profile.cleared[id]
-			local b = Kit.button(inner, { 30, y, 704, 150 }, Kit.upper(enc.name), id == "guardiao" and Kit.theme.red or Kit.theme.blue, { textSize = 26, name = "Modo_" .. id })
-			Kit.text(b, { 0, 100, 704, 30 }, cleared and "Concluído — recompensa normal" or "Primeira vitória: recompensa extra", { size = 14, color = Kit.theme.textGold, align = Enum.TextXAlignment.Center })
-			b.Activated:Connect(function()
-				startBattle(id)
-			end)
-			y += 180
-		end
+	refs.modes.infinito.Activated:Connect(function()
+		startBattle("infinito")
+	end)
+	refs.modes.historia.Activated:Connect(function()
+		startBattle("historia", { chapter = refs.next.chapter, stage = refs.next.stage })
+	end)
+	refs.modes.incursao.Activated:Connect(function()
+		startBattle("incursao")
+	end)
+	refs.modes.torre.Activated:Connect(function()
+		startBattle("torre", { floor = refs.next.floor })
+	end)
+	for _, st in refs.stages do
+		st.button.Activated:Connect(function()
+			if st.open then
+				startBattle("historia", { chapter = st.chapter, stage = st.stage })
+			else
+				toast("Vença a fase anterior primeiro")
+			end
+		end)
 	end
-	return win
 end
 
 local function resultWindow(root: Instance)
 	local r = state.result
-	local won = r.winner == "hero"
-	local _, inner, close = Kit.window(root, won and "VITÓRIA!" or "DERROTA", { 560, 200, 800, 620 })
+	local won = r.won == true
+	local title = won and "VITÓRIA!" or "DERROTA"
+	if r.mode == "infinito" then
+		title = ("ONDA %d"):format((r.waves or 0) + (r.reason == "saiu" and 0 or 1))
+	elseif r.mode == "incursao" then
+		title = "NOTA " .. tostring(r.reward and r.reward.tier or "C")
+	end
+	local _, inner, close = Kit.window(root, title, { 560, 200, 800, 620 })
 	local function done()
 		state.overlay = nil
 		state.result = nil
@@ -200,7 +227,13 @@ local function resultWindow(root: Instance)
 		render()
 	end
 	close.Activated:Connect(done)
-	Kit.text(inner, { 0, 20, 764, 50 }, ("%d rodadas"):format(r.rounds or 0), { size = 22, color = Kit.theme.textDim, align = Enum.TextXAlignment.Center })
+	local sub = ("%d rodadas"):format(r.rounds or 0)
+	if r.mode == "infinito" then
+		sub = ("%d ondas vencidas"):format(r.waves or 0)
+	elseif r.mode == "incursao" then
+		sub = ("%s de dano"):format(HUD.fmt(r.damage or 0))
+	end
+	Kit.text(inner, { 0, 20, 764, 50 }, sub, { size = 22, color = Kit.theme.textDim, align = Enum.TextXAlignment.Center })
 	local rw = r.reward
 	local lines = {}
 	if rw then
@@ -219,12 +252,21 @@ local function resultWindow(root: Instance)
 		if rw.firstClear then
 			table.insert(lines, "Bônus de primeira vitória!")
 		end
+		if rw.newRecord then
+			table.insert(lines, "Novo recorde!")
+		end
+		for _, note in rw.notes or {} do
+			table.insert(lines, note)
+		end
 	end
 	if #lines == 0 then
 		table.insert(lines, won and "Sem recompensa adicional" or "Tente outra formação ou elemento")
 	end
 	for i, line in lines do
-		Kit.text(inner, { 0, 70 + i * 56, 764, 50 }, line, { size = 28, color = Kit.theme.textGold, align = Enum.TextXAlignment.Center })
+		if i > 6 then
+			break
+		end
+		Kit.text(inner, { 0, 40 + i * 50, 764, 46 }, line, { size = 28, color = Kit.theme.textGold, align = Enum.TextXAlignment.Center })
 	end
 	local ok = Kit.button(inner, { 232, 400, 300, 90 }, "CONTINUAR", Kit.theme.green, { textSize = 28, name = "Continuar" })
 	ok.Activated:Connect(done)
@@ -352,6 +394,11 @@ render = function()
 		end)
 	end
 
+	if state.battle and state.overlay == nil then
+		local label = state.battle.mode == "infinito" and "SAIR E COLETAR" or "DESISTIR"
+		local leave = Kit.button(root, { 1310, 122, 230, 58 }, label, Kit.theme.red, { textSize = 16, name = "Sair" })
+		leave.Activated:Connect(leaveBattle)
+	end
 	if state.overlay == "modes" then
 		modesWindow(root)
 	elseif state.overlay == "heroes" then
@@ -390,6 +437,11 @@ Push.OnClientEvent:Connect(function(kind: string, data: any)
 	elseif kind == "battle_events" and state.battle and data.battleId == state.battle.id then
 		state.battle.snapshot = data.state
 		renderSoon()
+	elseif kind == "battle_wave" and state.battle and data.battleId == state.battle.id then
+		state.battle.wave = data.wave
+		state.battle.name = data.name
+		state.battle.snapshot = data.state
+		toast(("Onda %d!"):format(data.wave))
 	elseif kind == "battle_decision" and state.battle and data.battleId == state.battle.id then
 		state.decisionActor = data.actor
 		renderSoon()

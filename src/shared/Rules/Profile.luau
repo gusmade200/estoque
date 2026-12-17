@@ -9,10 +9,12 @@ local Pets = require(Config.Pets)
 local Encounters = require(Config.Encounters)
 local Units = require(script.Parent.Units)
 local SummonOdds = require(script.Parent.SummonOdds)
+local Modes = require(script.Parent.Modes)
+local ModesConfig = require(Config.Modes)
 
 local Profile = {}
 
-Profile.VERSION = 1
+Profile.VERSION = 2
 Profile.MAX_GRANT_LOG = 500
 
 local function newInstance(p: any, unitId: string, provenance: string): any
@@ -52,6 +54,7 @@ function Profile.new(userId: number): any
 		grantOrder = {},
 		cleared = {},
 		stats = { pulls = 0, battles = 0, wins = 0 },
+		modes = Modes.newProgress(),
 	}
 	for slot, unitId in Progression.starter.units do
 		local inst = newInstance(p, unitId, "inicial")
@@ -82,6 +85,10 @@ function Profile.migrate(p: any): any
 		p.cleared = p.cleared or {}
 		p.stats = p.stats or { pulls = 0, battles = 0, wins = 0 }
 		p.version = 1
+	end
+	if p.version < 2 then
+		p.modes = p.modes or Modes.newProgress()
+		p.version = 2
 	end
 	return p
 end
@@ -278,6 +285,116 @@ function Profile.applyBattleResult(p: any, battleId: string, encounterId: string
 	return reward
 end
 
+-- Resultado de um modo de jogo: concede uma única vez por battleId e atualiza o progresso.
+-- result = { won, waves (infinito), damage (incursão), alive, total (heróis vivos/total), chapter, stage, floor }
+function Profile.applyModeResult(p: any, battleId: string, mode: string, result: any, teamIids: { string }, now: number): any
+	local grantId = "battle:" .. battleId
+	if Profile.hasGrant(p, grantId) then
+		return nil
+	end
+	local prog = p.modes
+	local reward = { gems = 0, gold = 0, unitXp = 0, accountXp = 0, firstClear = false, levelUps = {}, notes = {} }
+	p.stats.battles += 1
+	if result.won then
+		p.stats.wins += 1
+	end
+	if mode == "infinito" then
+		local waves = math.max(0, math.floor(result.waves or 0))
+		local r = Modes.infiniteReward(waves)
+		reward.gold, reward.gems, reward.unitXp, reward.accountXp = r.gold, r.gems, r.unitXp, r.accountXp
+		reward.waves = waves
+		if waves > prog.infinito.best then
+			prog.infinito.best = waves
+			reward.newRecord = true
+		end
+		for mark, gems in ModesConfig.infinito.milestones do
+			if waves >= mark and not prog.infinito.milestones[tostring(mark)] then
+				prog.infinito.milestones[tostring(mark)] = now
+				reward.gems += gems
+				table.insert(reward.notes, ("Marco de %d ondas: +%d gemas"):format(mark, gems))
+			end
+		end
+	elseif mode == "historia" then
+		local H = ModesConfig.historia
+		local key = Modes.stageKey(result.chapter, result.stage)
+		if result.won then
+			reward.gold = H.repeatReward.gold
+			reward.unitXp = H.repeatReward.unitXp
+			reward.accountXp = H.repeatReward.accountXp
+			if not prog.historia.cleared[key] then
+				prog.historia.cleared[key] = now
+				reward.firstClear = true
+				local fc = result.stage == H.stagesPerChapter and H.firstClearBoss or H.firstClear
+				reward.gems += fc.gems
+				reward.gold += fc.gold
+			end
+			local stars = Modes.storyStars(result.alive or 0, result.total or 4)
+			reward.stars = stars
+			if stars > (prog.historia.stars[key] or 0) then
+				prog.historia.stars[key] = stars
+			end
+		else
+			reward.unitXp = math.floor(H.repeatReward.unitXp * 0.25)
+			reward.accountXp = math.floor(H.repeatReward.accountXp * 0.25)
+		end
+	elseif mode == "incursao" then
+		local R = ModesConfig.incursao
+		local damage = math.max(0, math.floor(result.damage or 0))
+		local tier = Modes.raidTier(damage)
+		reward.gems, reward.gold = tier.gems, tier.gold
+		reward.unitXp, reward.accountXp = R.unitXp, R.accountXp
+		reward.damage, reward.tier = damage, tier.label
+		if damage > prog.incursao.best then
+			prog.incursao.best = damage
+			reward.newRecord = true
+		end
+	elseif mode == "torre" then
+		local T = ModesConfig.torre
+		local floor = result.floor or 0
+		if result.won and floor == prog.torre.floor + 1 then
+			prog.torre.floor = floor
+			reward.firstClear = true
+			local fc = floor % T.bossEvery == 0 and T.firstClearBoss or T.firstClear
+			reward.gems, reward.gold = fc.gems, fc.gold
+			reward.unitXp, reward.accountXp = T.unitXp, T.accountXp
+			reward.floor = floor
+		else
+			reward.unitXp = math.floor(T.unitXp * 0.25)
+			reward.accountXp = math.floor(T.accountXp * 0.25)
+		end
+	else
+		error("modo desconhecido")
+	end
+	p.gems += reward.gems
+	p.gold += reward.gold
+	Profile.addAccountXp(p, reward.accountXp)
+	for _, iid in teamIids do
+		local inst = p.units[iid]
+		if inst then
+			local up = Profile.addUnitXp(inst, reward.unitXp)
+			if up > 0 then
+				reward.levelUps[iid] = inst.level
+			end
+		end
+	end
+	recordGrant(p, grantId, now)
+	return reward
+end
+
+-- Incursão: a tentativa é gasta ao ENTRAR (sair no meio não devolve).
+function Profile.consumeRaidAttempt(p: any, now: number): boolean
+	local r = p.modes.incursao
+	local day = Modes.dayKey(now)
+	if r.day ~= day then
+		r.day, r.attempts = day, 0
+	end
+	if r.attempts >= ModesConfig.incursao.attemptsPerDay then
+		return false
+	end
+	r.attempts += 1
+	return true
+end
+
 -- aprimoramento por cópias (+0 a +5) ------------------------------------------------------------
 
 function Profile.isInTeam(p: any, iid: string): boolean
@@ -375,6 +492,7 @@ function Profile.view(p: any): any
 		pity = p.pity,
 		cleared = p.cleared,
 		stats = p.stats,
+		modes = p.modes,
 	}
 end
 

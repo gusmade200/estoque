@@ -79,6 +79,80 @@ Enemies.defs = {
 			},
 		},
 	},
+	wisp_dawn = {
+		name = "Lampejo da Aurora",
+		element = "luz",
+		sprite = "wisp_dawn",
+		mods = { hp = 0.8, atk = 1.05, def = 0.85, spd = 1.15 },
+		skills = {
+			basic = { target = "enemy", reach = "any", actions = { { kind = "damage", mult = 1.0 } } },
+			active = {
+				target = "enemy",
+				reach = "any",
+				cooldown = 3,
+				actions = {
+					{ kind = "damage", mult = 1.0 },
+					{ kind = "effect", effect = "atkDown", value = 0.15, duration = 2, chance = 0.6 },
+				},
+			},
+		},
+	},
+	shade_hollow = {
+		name = "Sombra Oca",
+		element = "escuridao",
+		sprite = "shade_hollow",
+		mods = { hp = 0.95, atk = 1.15, def = 0.85, spd = 1.0 },
+		skills = {
+			basic = { target = "enemy", reach = "front", actions = { { kind = "damage", mult = 1.05 } } },
+			active = {
+				target = "enemy",
+				reach = "any",
+				cooldown = 3,
+				actions = { { kind = "damage", mult = 1.4 } },
+			},
+		},
+	},
+	hydra_tide = {
+		name = "Hidra das Profundezas",
+		element = "agua",
+		sprite = "hydra_tide",
+		boss = true,
+		immune = { stun = true },
+		mods = { hp = 9.0, atk = 1.3, def = 1.2, spd = 0.95 },
+		skills = {
+			basic = { target = "enemy", reach = "any", actions = { { kind = "damage", mult = 1.0 } } },
+			active = {
+				target = "enemy_all",
+				cooldown = 2,
+				actions = {
+					{ kind = "damage", mult = 0.7 },
+					{ kind = "effect", effect = "poison", value = 0.2, duration = 2, chance = 0.5 },
+				},
+			},
+			ultimate = { target = "enemy_row", reach = "any", actions = { { kind = "damage", mult = 1.6 } } },
+		},
+	},
+	colossus_ember = {
+		name = "Colosso de Brasa",
+		element = "fogo",
+		sprite = "colossus_ember",
+		boss = true,
+		immune = { stun = true },
+		mods = { hp = 10.0, atk = 1.4, def = 1.25, spd = 0.85 },
+		skills = {
+			basic = { target = "enemy", reach = "front", actions = { { kind = "damage", mult = 1.15 } } },
+			active = {
+				target = "enemy_row",
+				reach = "any",
+				cooldown = 2,
+				actions = {
+					{ kind = "damage", mult = 0.9 },
+					{ kind = "effect", effect = "burn", value = 0.3, duration = 2, chance = 0.6 },
+				},
+			},
+			ultimate = { target = "enemy_all", actions = { { kind = "damage", mult = 1.3 } } },
+		},
+	},
 }
 
 return Enemies

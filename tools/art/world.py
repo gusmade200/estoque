@@ -236,12 +236,104 @@ def temple_background(w: int = 480, h: int = 270) -> Image.Image:
     return im
 
 
+def wisp_dawn() -> Image.Image:
+    """Lampejo da Aurora (Luz): espírito-orbe com raios."""
+    s = Sprite()
+    gold = rgb("f6d35a")
+    R = s.layer()
+    for a in range(0, 360, 45):
+        x = 48 + 26 * math.cos(math.radians(a))
+        y = 52 + 26 * math.sin(math.radians(a))
+        R.line([(48, 52), (round(x), round(y))], tint(gold, 0.4), 2)
+    s.add(R, shading=False, outline=False)
+    L = s.layer()
+    L.ell(32, 36, 64, 68, gold)
+    L.poly([(40, 66), (56, 66), (48, 86)], gold)
+    s.add(L, light=1.4)
+    F = s.layer()
+    F.rect(42, 48, 45, 53, rgb("5a3a10"))
+    F.rect(52, 48, 55, 53, rgb("5a3a10"))
+    F.ell(38, 40, 44, 46, WHITE)
+    s.flat(F)
+    return s.finish()
+
+
+def shade_hollow() -> Image.Image:
+    """Sombra Oca (Escuridão): capuz vazio com olhos e garras."""
+    s = Sprite()
+    c = rgb("3a2a5a")
+    L = s.layer()
+    L.poly([(48, 20), (66, 36), (72, 70), (78, 88), (18, 88), (24, 70), (30, 36)], c)
+    s.add(L, light=1.3)
+    I = s.layer()
+    I.ell(36, 34, 60, 58, rgb("120a20"))
+    s.flat(I)
+    E = s.layer()
+    E.rect(41, 44, 45, 47, rgb("c07aff"))
+    E.rect(51, 44, 55, 47, rgb("c07aff"))
+    s.flat(E)
+    C = s.layer()
+    for x in (64, 70, 76):
+        C.line([(x, 66), (x + 6, 60)], rgb("8a6ac0"))
+    s.add(C, shading=False)
+    return s.finish()
+
+
+def hydra_tide() -> Image.Image:
+    """Hidra das Profundezas (Água): serpente marinha de três cabeças. 192x192."""
+    s = Sprite(192, 192)
+    c = rgb("2a7ab8")
+    belly = rgb("9ad8e8")
+    B = s.layer()
+    B.ell(40, 110, 160, 186, c)
+    s.add(B, light=1.3)
+    for (bx, hx, hy) in ((80, 60, 40), (100, 110, 24), (120, 150, 50)):
+        N = s.layer()
+        N.line([(bx, 130), ((bx + hx) // 2, (130 + hy) // 2 + 10), (hx, hy + 14)], c, 14)
+        s.add(N, light=1.25)
+        H = s.layer()
+        H.ell(hx - 16, hy, hx + 18, hy + 26, c)
+        H.poly([(hx + 10, hy + 8), (hx + 30, hy + 14), (hx + 10, hy + 22)], c)
+        H.poly([(hx - 10, hy + 2), (hx - 4, hy - 12), (hx + 2, hy + 2)], belly)
+        s.add(H, light=1.3)
+        F = s.layer()
+        F.rect(hx + 4, hy + 8, hx + 8, hy + 12, rgb("ffe05a"))
+        F.line([(hx + 12, hy + 18), (hx + 28, hy + 16)], rgb("0a2030"))
+        s.flat(F)
+    Bl = s.layer()
+    Bl.ell(70, 150, 130, 180, belly)
+    s.add(Bl, outline=False)
+    return s.finish()
+
+
+def colossus_ember() -> Image.Image:
+    """Colosso de Brasa (Fogo): o golem do templo tomado por magma. 192x192."""
+    base = guardian_abyss()
+    px = base.load()
+    for y in range(base.height):
+        for x in range(base.width):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            lum = (r + g + b) / 3
+            if g > r and g > b:  # musgo vira magma
+                px[x, y] = (255, 140, 40, a)
+            elif abs(r - g) < 30 and abs(g - b) < 30 and lum > 20:  # pedra cinza vira rocha vulcânica
+                k = lum / 255
+                px[x, y] = (int(90 + 120 * k), int(40 + 60 * k), int(30 + 30 * k), a)
+    return base
+
+
 def build_all():
     return {
         "guardian_abyss": guardian_abyss(),
         "slime_tide": slime_tide(),
         "imp_ember": imp_ember(),
         "golem_rock": golem_rock(),
+        "wisp_dawn": wisp_dawn(),
+        "shade_hollow": shade_hollow(),
+        "hydra_tide": hydra_tide(),
+        "colossus_ember": colossus_ember(),
         "fox_1": fox(1),
         "fox_9": fox(9),
         "bg_temple": temple_background(),

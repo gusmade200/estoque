@@ -8,6 +8,9 @@ local Summons = require(Shared.Config.Summons)
 local Units = require(Shared.Rules.Units)
 local Bonds = require(Shared.Rules.Bonds)
 local SummonOdds = require(Shared.Rules.SummonOdds)
+local Modes = require(Shared.Rules.Modes)
+local ModesConfig = require(Shared.Config.Modes)
+local Enemies = require(Shared.Config.Enemies)
 local Kit = require(script.Parent.Kit)
 local Sprites = require(script.Parent.Parent.Assets.Sprites)
 
@@ -218,6 +221,96 @@ function Screens.summon(root: Instance, vm: any): any
 	refs.buy1 = Kit.button(inner, { 452, 720, 500, 104 }, ("INVOCAR ×1   %d"):format(cost1), canBuy and T.blue or T.panelLight, { textSize = 26, icon = "icon_gema", iconSize = 48, name = "Comprar1" })
 	refs.buy10 = Kit.button(inner, { 984, 720, 500, 104 }, ("INVOCAR ×10   %d"):format(cost10), canBuy and Color3.fromRGB(232, 120, 40) or T.panelLight, { textSize = 26, icon = "icon_gema", iconSize = 48, name = "Comprar10" })
 	Kit.text(inner, { 452, 690, 1032, 22 }, ("Você tem %d gemas"):format(profile.gems), { size = 14, color = T.textDim, align = Enum.TextXAlignment.Center })
+	return refs
+end
+
+-- JOGAR: escolha de modo ------------------------------------------------------------------------
+-- vm.profile, vm.now (os.time do servidor aproximado), vm.mode (modo aberto em detalhe ou nil),
+-- vm.chapter (capítulo aberto na História)
+function Screens.modes(root: Instance, vm: any): any
+	local refs: any = { modes = {}, stages = {}, chapters = {} }
+	local profile = vm.profile
+	local prog = profile.modes
+	local _, inner, close = Kit.window(root, "JOGAR", { 200, 90, 1520, 930 })
+	refs.close = close
+
+	-- cartões dos modos (o Infinito é o principal e ocupa a coluna inteira)
+	local function modeCard(r: { number }, id: string, lines: { string }, cta: string, enabled: boolean)
+		local info = (ModesConfig.info :: any)[id]
+		local col = Kit.rgb(info.color)
+		local card = Kit.panel(inner, r, { color = col:Lerp(T.panelDark, 0.55), name = "Modo_" .. id, stroke = col })
+		Kit.icon(card, { 24, 24, 72, 72 }, info.icon)
+		Kit.text(card, { 110, 22, r[3] - 130, 44 }, Kit.upper(info.name), { size = 28, color = T.textGold })
+		Kit.text(card, { 110, 66, r[3] - 130, 64 }, info.desc, { size = 14, color = T.text, wrap = true, valign = Enum.TextYAlignment.Top, bold = false })
+		local y = 140
+		for _, line in lines do
+			Kit.text(card, { 24, y, r[3] - 48, 30 }, line, { size = 16, color = T.textDim })
+			y += 34
+		end
+		local b = Kit.button(card, { 24, r[4] - 96, r[3] - 48, 72 }, cta, enabled and col or T.panelLight, { textSize = 24, name = "Jogar_" .. id })
+		refs.modes[id] = b
+		return card
+	end
+
+	local best = prog.infinito.best
+	modeCard({ 16, 16, 560, 812 }, "infinito", {
+		("Recorde: onda %d"):format(best),
+		("Chefe a cada %d ondas"):format(ModesConfig.infinito.bossEvery),
+		("Cura de %d%% entre ondas"):format(ModesConfig.infinito.healBetweenWaves * 100),
+		"Sair a qualquer momento = levar tudo",
+	}, "COMEÇAR", true)
+
+	-- História: capítulo atual e próxima fase
+	local nextCh, nextSt = 1, 1
+	for ch = 1, #ModesConfig.historia.chapters do
+		for st = 1, ModesConfig.historia.stagesPerChapter do
+			if Modes.storyUnlocked(prog, ch, st) then
+				nextCh, nextSt = ch, st
+			end
+		end
+	end
+	local storyCard = modeCard({ 592, 16, 892, 300 }, "historia", {}, ("FASE %d-%d"):format(nextCh, nextSt), true)
+	-- trilha de fases do capítulo
+	local ch = vm.chapter or nextCh
+	local chapter = ModesConfig.historia.chapters[ch]
+	Kit.text(storyCard, { 24, 136, 400, 30 }, ("Cap. %d — %s"):format(ch, chapter.name), { size = 16, color = T.textDim })
+	for st = 1, ModesConfig.historia.stagesPerChapter do
+		local key = Modes.stageKey(ch, st)
+		local open = Modes.storyUnlocked(prog, ch, st)
+		local stars = prog.historia.stars[key] or 0
+		local isBoss = st == ModesConfig.historia.stagesPerChapter
+		local node = Kit.new("TextButton", { Name = "Fase_" .. key, Text = "", BorderSizePixel = 0, BackgroundColor3 = open and (isBoss and T.red or T.blue) or T.inset, Parent = storyCard })
+		Kit.place(node, { 440 + (st - 1) * 86, 120, 72, 72 })
+		Kit.pill(node)
+		Kit.stroke(node, open and T.gold or T.outline, 3)
+		Kit.text(node, { 0, 0, 72, 60 }, isBoss and "!" or tostring(st), { size = 24, align = Enum.TextXAlignment.Center })
+		if stars > 0 then
+			Kit.text(node, { 0, 50, 72, 20 }, string.rep("*", stars), { size = 16, color = T.textGold, align = Enum.TextXAlignment.Center })
+		end
+		refs.stages[st] = { button = node, chapter = ch, stage = st, open = open }
+	end
+
+	-- Incursão
+	local now = vm.now or os.time()
+	local boss = Modes.raidBossForDay(Modes.dayKey(now))
+	local left = Modes.raidAttemptsLeft(prog, now)
+	local raid = modeCard({ 592, 332, 438, 496 }, "incursao", {
+		"Chefe de hoje: " .. (Enemies.defs :: any)[boss].name,
+		("Tentativas: %d / %d"):format(left, ModesConfig.incursao.attemptsPerDay),
+		("Recorde: %s de dano"):format(tostring(prog.incursao.best)),
+	}, left > 0 and "ENFRENTAR" or "VOLTE AMANHÃ", left > 0)
+	Kit.icon(raid, { 300, 230, 120, 120 }, (Enemies.defs :: any)[boss].sprite)
+
+	-- Torre
+	local floor = prog.torre.floor + 1
+	local el = Modes.towerElement(math.min(floor, ModesConfig.torre.maxFloor))
+	local tower = modeCard({ 1046, 332, 438, 496 }, "torre", {
+		("Próximo andar: %d"):format(floor),
+		"Elemento do andar: " .. (Elements.info :: any)[el].label,
+		floor % ModesConfig.torre.bossEvery == 0 and "Andar de chefe!" or ("Chefe no andar %d"):format(math.ceil(floor / ModesConfig.torre.bossEvery) * ModesConfig.torre.bossEvery),
+	}, ("ANDAR %d"):format(floor), floor <= ModesConfig.torre.maxFloor)
+	Kit.icon(tower, { 340, 240, 72, 72 }, "el_" .. el)
+	refs.next = { chapter = nextCh, stage = nextSt, floor = floor }
 	return refs
 end
 

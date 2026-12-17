@@ -6,7 +6,9 @@ local Players = game:GetService("Players")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Combat = require(Shared.Config.Combat)
-local Encounters = require(Shared.Config.Encounters)
+local ModesConfig = require(Shared.Config.Modes)
+local Modes = require(Shared.Rules.Modes)
+local Rng = require(Shared.Rules.Rng)
 local Simulator = require(Shared.Rules.Battle.Simulator)
 local AutoPolicy = require(Shared.Rules.Battle.AutoPolicy)
 local Profile = require(Shared.Rules.Profile)
@@ -19,7 +21,14 @@ local BattleService = {}
 
 type Session = {
 	battleId: string,
-	encounterId: string,
+	mode: string,
+	params: any,
+	spec: any,
+	wave: number, -- infinito: onda atual (1..)
+	wavesCleared: number,
+	rng: any,
+	heroSetup: { any },
+	pet: string?,
 	sim: any,
 	auto: boolean,
 	speed: number,
@@ -60,19 +69,54 @@ local function wait(s: Session, seconds: number)
 	end
 end
 
+local function heroesAlive(sim: any): (number, number)
+	local alive, total = 0, 0
+	for _, u in sim.units do
+		if u.side == "hero" then
+			total += 1
+			if u.alive then
+				alive += 1
+			end
+		end
+	end
+	return alive, total
+end
+
 local function finish(player: Player, s: Session)
+	if s.finished then
+		return
+	end
 	s.finished = true
 	local profile = ProfileStore.get(player)
+	local alive, total = heroesAlive(s.sim)
+	local won = s.sim.winner == "hero"
+	local result = {
+		won = won,
+		waves = s.wavesCleared,
+		damage = s.mode == "incursao" and s.sim.metrics.damageBySide.hero or nil,
+		alive = alive,
+		total = total,
+		chapter = s.params.chapter,
+		stage = s.params.stage,
+		floor = s.spec.floor or s.params.floor,
+	}
+	if s.mode == "incursao" then
+		result.won = true -- a nota é o dano; não existe derrota na incursão
+	end
 	local reward = nil
 	if profile then
-		reward = Profile.applyBattleResult(profile, s.battleId, s.encounterId, s.sim.winner == "hero", s.teamIids, os.time())
+		reward = Profile.applyModeResult(profile, s.battleId, s.mode, result, s.teamIids, os.time())
+		task.spawn(ProfileStore.save, player, false)
 	end
 	Net.push(player, "battle_result", {
 		battleId = s.battleId,
-		encounterId = s.encounterId,
+		mode = s.mode,
 		winner = s.sim.winner,
+		won = result.won,
 		reason = s.sim.reason,
 		rounds = s.sim.round,
+		waves = s.wavesCleared,
+		damage = result.damage,
 		metrics = s.sim.metrics,
 		reward = reward,
 		profile = profile and Profile.view(profile),
@@ -82,6 +126,30 @@ local function finish(player: Player, s: Session)
 	end
 end
 
+-- Infinito: monta a próxima onda herdando HP (com cura parcial) e energia dos heróis.
+local function nextWave(player: Player, s: Session)
+	local I = ModesConfig.infinito
+	local carry = {}
+	for _, u in s.sim.units do
+		if u.side == "hero" then
+			carry[u.slot] = { hpPct = u.alive and math.min(1, u.hp / u.maxHp + I.healBetweenWaves) or 0, energy = u.energy }
+		end
+	end
+	local heroes = {}
+	for _, h in s.heroSetup do
+		local c = carry[h.slot]
+		local copy = table.clone(h)
+		if c then
+			copy.hpPct, copy.energy = c.hpPct, c.energy
+		end
+		table.insert(heroes, copy)
+	end
+	s.wave += 1
+	s.spec = Modes.infiniteWave(s.wave, s.rng)
+	s.sim = Simulator.new({ seed = s.rng:nextInt(1, 2 ^ 31 - 2), heroes = heroes, enemies = s.spec.enemies, pet = s.pet })
+	Net.push(player, "battle_wave", { battleId = s.battleId, wave = s.wave, name = s.spec.name, state = s.sim:snapshot() })
+end
+
 local function run(player: Player, s: Session)
 	s.sim:start()
 	flush(player, s)
@@ -89,6 +157,17 @@ local function run(player: Player, s: Session)
 		local st = s.sim:advance()
 		flush(player, s)
 		if st.over then
+			if s.mode == "infinito" and s.sim.winner == "hero" and s.wave < ModesConfig.infinito.maxWaves then
+				s.wavesCleared = s.wave
+				wait(s, 1.2)
+				if s.finished then
+					return
+				end
+				nextWave(player, s)
+				s.sim:start()
+				flush(player, s)
+				continue
+			end
 			break
 		end
 		local actor = st.actor
@@ -129,23 +208,45 @@ function BattleService.start(player: Player, payload: any): (any, string?)
 	if not profile then
 		return nil, "perfil não carregado"
 	end
-	local enc = (Encounters :: any)[payload.encounterId]
-	if not enc then
-		return nil, "encontro desconhecido"
-	end
 	local heroes = Profile.teamSetup(profile)
 	if #heroes == 0 then
 		return nil, "monte uma equipe primeiro"
 	end
-	local seed = Random.new():NextInteger(1, 2 ^ 31 - 2)
-	local sim = Simulator.new({ seed = seed, heroes = heroes, enemies = enc.enemies, pet = profile.team.pet })
+	local mode = payload.mode
+	local params = { chapter = payload.chapter, stage = payload.stage, floor = payload.floor }
+	local now = os.time()
+	local rng = Rng.new(Random.new():NextInteger(1, 2 ^ 31 - 2))
+	local spec, err = Modes.build(mode, params, profile.modes, now, rng)
+	if not spec then
+		return nil, err
+	end
+	if mode == "incursao" and not Profile.consumeRaidAttempt(profile, now) then
+		return nil, "sem tentativas hoje"
+	end
+	if mode == "torre" then
+		spec.floor = profile.modes.torre.floor + 1
+	end
+	local sim = Simulator.new({
+		seed = rng:nextInt(1, 2 ^ 31 - 2),
+		heroes = heroes,
+		enemies = spec.enemies,
+		pet = profile.team.pet,
+		maxRounds = spec.maxRounds,
+	})
 	local speed = payload.speed or 1
 	if speed == 3 and not Entitlements.has(player, profile, "speed3") then
 		speed = 2
 	end
 	local s: Session = {
 		battleId = HttpService:GenerateGUID(false),
-		encounterId = payload.encounterId,
+		mode = mode,
+		params = params,
+		spec = spec,
+		wave = 1,
+		wavesCleared = 0,
+		rng = rng,
+		heroSetup = heroes,
+		pet = profile.team.pet,
 		sim = sim,
 		auto = payload.auto ~= false,
 		speed = speed,
@@ -157,7 +258,7 @@ function BattleService.start(player: Player, payload: any): (any, string?)
 	}
 	sessions[player] = s
 	task.spawn(run, player, s)
-	return { battleId = s.battleId, encounter = payload.encounterId, background = enc.background, state = sim:snapshot() }, nil
+	return { battleId = s.battleId, mode = mode, name = spec.name, background = spec.background, wave = 1, state = sim:snapshot() }, nil
 end
 
 function BattleService.decide(player: Player, payload: any): (any, string?)
@@ -203,7 +304,8 @@ function BattleService.forfeit(player: Player, payload: any): (any, string?)
 	if not s or s.battleId ~= payload.battleId then
 		return nil, "batalha não encontrada"
 	end
-	s.sim.over, s.sim.winner, s.sim.reason = true, "enemy", "desistencia"
+	-- no Infinito, sair = levar as ondas já vencidas; nos outros modos conta como derrota
+	s.sim.over, s.sim.winner, s.sim.reason = true, "enemy", s.mode == "infinito" and "saiu" or "desistencia"
 	finish(player, s)
 	return { ok = true }, nil
 end

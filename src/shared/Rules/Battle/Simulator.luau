@@ -122,6 +122,16 @@ function Simulator.new(setup: any)
 			},
 		}
 		ElementResolver.assertValid(u.element, h.unitId)
+		-- continuação entre ondas (Modo Infinito): HP e energia herdados da onda anterior
+		if h.hpPct ~= nil then
+			u.hp = math.clamp(math.floor(maxHp * h.hpPct + 0.5), 0, maxHp)
+			if u.hp <= 0 then
+				u.alive = false
+			end
+		end
+		if h.energy ~= nil then
+			u.energy = math.clamp(h.energy, 0, Combat.energyMax)
+		end
 		table.insert(self.units, u)
 		self.byUid[uid] = u
 	end
@@ -131,6 +141,10 @@ function Simulator.new(setup: any)
 		assert(d, "inimigo desconhecido " .. tostring(e.enemyId))
 		ElementResolver.assertValid(d.element, e.enemyId)
 		local stats = Stats.forEnemy(e.enemyId, e.level or 1)
+		if e.hpMult then -- incursão: chefe com vida ampliada
+			stats = table.clone(stats)
+			stats.hp = math.floor(stats.hp * e.hpMult)
+		end
 		local u = {
 			uid = uid,
 			side = "enemy",

@@ -6,7 +6,6 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Profile = require(Shared.Rules.Profile)
 local Units = require(Shared.Rules.Units)
 local Rng = require(Shared.Rules.Rng)
-local Encounters = require(Shared.Config.Encounters)
 
 local Services = script.Parent.Services
 local Net = require(Services.Net)
@@ -14,10 +13,7 @@ local ProfileStore = require(Services.ProfileStore)
 local BattleService = require(Services.BattleService)
 local Entitlements = require(Services.Entitlements)
 
-local encounterEnum = {}
-for id in Encounters do
-	encounterEnum[id] = true
-end
+local modeEnum = { infinito = true, historia = true, incursao = true, torre = true }
 local skillEnum = { kind = "enum", values = { basic = true, active = true, ultimate = true } }
 
 local function stateFor(player: Player): any
@@ -85,7 +81,14 @@ Net.handle("Enhance", {
 	return res
 end)
 
-Net.handle("StartBattle", { encounterId = { kind = "enum", values = encounterEnum }, auto = "boolean?", speed = "integer?" }, 20, function(player, payload)
+Net.handle("StartBattle", {
+	mode = { kind = "enum", values = modeEnum },
+	chapter = "integer?",
+	stage = "integer?",
+	floor = "integer?",
+	auto = "boolean?",
+	speed = "integer?",
+}, 20, function(player, payload)
 	if payload.speed ~= nil and (payload.speed < 1 or payload.speed > 3) then
 		return nil, "velocidade inválida"
 	end

@@ -11,7 +11,7 @@ local function req(...)
 	return H.require(n)
 end
 
-local suites = { "elements", "catalog", "bonds", "stats", "summons", "battle", "balance", "profile" }
+local suites = { "elements", "catalog", "bonds", "stats", "summons", "battle", "balance", "profile", "modes" }
 local only = process.args[1]
 for _, s in suites do
 	if not only or only == s then
