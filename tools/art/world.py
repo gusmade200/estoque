@@ -43,7 +43,7 @@ def guardian_abyss() -> Image.Image:
     T.poly([(48, 54), (76, 48), (80, 70), (50, 74)], shade(stone, 1.1))
     T.poly([(116, 48), (144, 54), (142, 74), (112, 70)], shade(stone, 1.1))
     s.add(T)
-    Cr = s.layer()  # rachaduras e musgo
+    Cr = s.layer()  # rachaduras e alphonse
     for pts in ([(70, 80), (78, 96), (74, 110)], [(118, 84), (110, 100), (116, 120)], [(90, 130), (96, 142)]):
         Cr.line(pts, shade(stone, 0.55), 1)
     Cr.ell(58, 52, 74, 60, moss)

@@ -17,13 +17,13 @@ return function(H, req)
 		H.eq(counts.divino, 1, "divino")
 	end)
 
-	H.test("lançamento: secretos são Umbra e Corsa; divino é Hélion", function()
-		H.eq(Units.get("umbra").rarity, "secreto")
-		H.eq(Units.get("corsa").rarity, "secreto")
-		H.eq(Units.get("helion").rarity, "divino")
-		H.eq(Units.get("varg").rarity, "mitico")
-		H.eq(Units.get("tamba").rarity, "mitico")
-		H.eq(Units.get("orin").rarity, "r5")
+	H.test("lançamento: secretos são Jin-Woo e Shanks; divino é Goku", function()
+		H.eq(Units.get("jinwoo").rarity, "secreto")
+		H.eq(Units.get("shanks").rarity, "secreto")
+		H.eq(Units.get("goku").rarity, "divino")
+		H.eq(Units.get("garou").rarity, "mitico")
+		H.eq(Units.get("gon").rarity, "mitico")
+		H.eq(Units.get("saitama").rarity, "r5")
 	end)
 
 	H.test("cada unidade tem 4 habilidades, despertar e vínculo", function()
@@ -46,7 +46,7 @@ return function(H, req)
 	end)
 
 	H.test("marco A: as 8 unidades prioritárias têm kit completo", function()
-		for _, id in { "kael", "lira", "ryo", "brasa", "varg", "orin", "brom", "brisa" } do
+		for _, id in { "asta", "noelle", "naruto", "sasuke", "garou", "saitama", "naofumi", "wendy" } do
 			local k = Kits.units[id]
 			H.truthy(k, id)
 			H.truthy(k.skills.basic and k.skills.active and k.skills.ultimate and k.passive, id)

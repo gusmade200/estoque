@@ -41,6 +41,10 @@ end
 
 local sizes: { [string]: { number } } = {}
 
+function Sprites.has(key: string): boolean
+	return (AssetIds :: any)[key] ~= nil or (SpriteData :: any)[key] ~= nil
+end
+
 function Sprites.size(key: string): (number, number)
 	local cached = sizes[key]
 	if cached then

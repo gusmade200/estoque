@@ -1,4 +1,4 @@
--- Benchmarks de composição (seção 5): Varg + Orin contra alternativas, com elemento do chefe.
+-- Benchmarks de composição (seção 5): Garou + Saitama contra alternativas, com elemento do chefe.
 return function(H, req)
 	local Simulator = req("Rules", "Battle", "Simulator")
 	local Auto = req("Rules", "Battle", "AutoPolicy")
@@ -21,33 +21,33 @@ return function(H, req)
 		return {
 			{ unitId = a, slot = 1, level = lvl },
 			{ unitId = b, slot = 2, level = lvl },
-			{ unitId = "brom", slot = 3, level = lvl },
-			{ unitId = "brisa", slot = 4, level = lvl },
+			{ unitId = "naofumi", slot = 3, level = lvl },
+			{ unitId = "wendy", slot = 4, level = lvl },
 		}
 	end
 
 	-- Chefe neutro (Terra não tem relação com Escuridão/Luz) em janela fixa de 12 rodadas.
 	local boss = { { enemyId = "guardian_abyss", slot = 1, level = 40 } }
 
-	H.test("Varg + Orin causa mais dano que Varg + outro 5★ no chefe neutro", function()
-		local gs = benchmark(team("varg", "orin", 30), boss, 30)
-		local ga = benchmark(team("varg", "kael", 30), boss, 30)
-		local gn = benchmark(team("varg", "ryo", 30), boss, 30)
-		print(("       varg+orin dano %.0f | varg+kael %.0f | varg+ryo %.0f"):format(gs.avgDamage, ga.avgDamage, gn.avgDamage))
+	H.test("Garou + Saitama causa mais dano que Garou + outro 5★ no chefe neutro", function()
+		local gs = benchmark(team("garou", "saitama", 30), boss, 30)
+		local ga = benchmark(team("garou", "asta", 30), boss, 30)
+		local gn = benchmark(team("garou", "naruto", 30), boss, 30)
+		print(("       garou+saitama dano %.0f | garou+asta %.0f | garou+naruto %.0f"):format(gs.avgDamage, ga.avgDamage, gn.avgDamage))
 		H.truthy(gs.avgDamage > ga.avgDamage and gs.avgDamage > gn.avgDamage)
 	end)
 
-	H.test("REGISTRO (sem asserção): onda de 4 inimigos de Fogo, Varg+Orin × dupla Água em área", function()
+	H.test("REGISTRO (sem asserção): onda de 4 inimigos de Fogo, Garou+Saitama × dupla Água em área", function()
 		local fireWave = {
 			{ enemyId = "imp_ember", slot = 1, level = 50 },
 			{ enemyId = "imp_ember", slot = 2, level = 50 },
 			{ enemyId = "imp_ember", slot = 3, level = 50 },
 		}
-		local gs = benchmark(team("varg", "orin", 30), fireWave, 30)
-		local water = benchmark(team("ryo", "lira", 30), fireWave, 30)
-		print(("       varg+orin: vitória %.0f%%, %.1f rodadas | ryo+lira: vitória %.0f%%, %.1f rodadas"):format(
+		local gs = benchmark(team("garou", "saitama", 30), fireWave, 30)
+		local water = benchmark(team("naruto", "noelle", 30), fireWave, 30)
+		print(("       garou+saitama: vitória %.0f%%, %.1f rodadas | naruto+noelle: vitória %.0f%%, %.1f rodadas"):format(
 			gs.winRate * 100, gs.avgRounds, water.winRate * 100, water.avgRounds))
 		-- Pendência de balanceamento registrada em docs/TASKS.md: com os números atuais do prompt,
-		-- Varg+Orin também vence este cenário elemental; a seção 5 pede que outra composição seja melhor aqui.
+		-- Garou+Saitama também vence este cenário elemental; a seção 5 pede que outra composição seja melhor aqui.
 	end)
 end

@@ -18,7 +18,7 @@ return function(H, req)
 	end)
 
 	H.test("migração de perfil antigo cria campos faltantes sem duplicar unidades", function()
-		local old = { userId = 1, gems = 10, gold = 0, units = { ["1-1"] = { unitId = "kael", level = 3 } }, team = { slots = {} } }
+		local old = { userId = 1, gems = 10, gold = 0, units = { ["1-1"] = { unitId = "asta", level = 3 } }, team = { slots = {} } }
 		Profile.migrate(old)
 		Profile.migrate(old)
 		H.eq(old.units["1-1"].enhancementLevel, 0)

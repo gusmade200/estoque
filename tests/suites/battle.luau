@@ -3,10 +3,10 @@ return function(H, req)
 	local Auto = req("Rules", "Battle", "AutoPolicy")
 
 	local demoHeroes = {
-		{ unitId = "kael", slot = 1, level = 20 },
-		{ unitId = "ryo", slot = 2, level = 20 },
-		{ unitId = "lira", slot = 3, level = 20, awakened = true },
-		{ unitId = "brasa", slot = 4, level = 20 },
+		{ unitId = "asta", slot = 1, level = 20 },
+		{ unitId = "naruto", slot = 2, level = 20 },
+		{ unitId = "noelle", slot = 3, level = 20, awakened = true },
+		{ unitId = "sasuke", slot = 4, level = 20 },
 	}
 	local trainingEnemies = {
 		{ enemyId = "golem_rock", slot = 1, level = 8 },
@@ -67,11 +67,11 @@ return function(H, req)
 	end)
 
 	H.test("vantagem elemental aplica 1,25× uma única vez, cura não recebe", function()
-		-- Lira (Água) contra Diabrete (Fogo) e Golem (Terra): mesmo ataque, crítico desligado.
+		-- Noelle (Água) contra Diabrete (Fogo) e Golem (Terra): mesmo ataque, crítico desligado.
 		local function hit(enemyId)
 			local sim = Simulator.new({
 				seed = 1,
-				heroes = { { unitId = "lira", slot = 1, level = 10 } },
+				heroes = { { unitId = "noelle", slot = 1, level = 10 } },
 				enemies = { { enemyId = enemyId, slot = 1, level = 10 } },
 			})
 			sim.byUid[1].stats.crit = 0
@@ -94,15 +94,15 @@ return function(H, req)
 	H.test("escudo absorve antes do HP; dissipação remove buff; atordoamento pula turno", function()
 		local sim = Simulator.new({
 			seed = 3,
-			heroes = { { unitId = "kael", slot = 1, level = 10 } },
+			heroes = { { unitId = "asta", slot = 1, level = 10 } },
 			enemies = { { enemyId = "golem_rock", slot = 1, level = 10 } },
 		})
-		local kael, golem = sim.byUid[1], sim.byUid[2]
+		local asta, golem = sim.byUid[1], sim.byUid[2]
 		golem.shields = { { amount = 100000, turns = 3, source = 2 } }
 		golem.effects = { { id = "atkUp", value = 0.2, turns = 2, source = 2 } }
 		local hp0 = golem.hp
-		sim.current = kael
-		kael.cooldowns.active = 0
+		sim.current = asta
+		asta.cooldowns.active = 0
 		sim:act(1, { skill = "active", target = 2 })
 		H.eq(golem.hp, hp0, "escudo deveria absorver tudo")
 		H.truthy(sim:shieldTotal(golem) < 50000, "quebra de escudo deveria reduzir 50%")
@@ -123,7 +123,7 @@ return function(H, req)
 	H.test("chefe é imune a atordoamento", function()
 		local sim = Simulator.new({
 			seed = 3,
-			heroes = { { unitId = "kael", slot = 1, level = 10 } },
+			heroes = { { unitId = "asta", slot = 1, level = 10 } },
 			enemies = { { enemyId = "guardian_abyss", slot = 1, level = 10 } },
 		})
 		sim:applyEffect(sim.byUid[1], sim.byUid[2], { effect = "stun", duration = 1, chance = 1 }, false)
@@ -133,7 +133,7 @@ return function(H, req)
 	H.test("queimadura causa dano no início do turno do alvo e expira", function()
 		local sim = Simulator.new({
 			seed = 5,
-			heroes = { { unitId = "brasa", slot = 1, level = 10 } },
+			heroes = { { unitId = "sasuke", slot = 1, level = 10 } },
 			enemies = { { enemyId = "golem_rock", slot = 1, level = 30 } },
 		})
 		local s, g = sim.byUid[1], sim.byUid[2]
@@ -155,14 +155,14 @@ return function(H, req)
 		end
 		table.sort(ids)
 		H.eq(table.concat(ids, ","), "B01,B02")
-		H.near(sim.byUid[2].mods.atk, 0.12, 1e-9) -- Ryo
-		H.eq(sim.byUid[1].mods.atk, nil) -- Kael não recebe ATK do B02
+		H.near(sim.byUid[2].mods.atk, 0.12, 1e-9) -- Naruto
+		H.eq(sim.byUid[1].mods.atk, nil) -- Asta não recebe ATK do B02
 	end)
 
-	H.test("Guardião (Brom) intercepta um golpe na retaguarda por rodada", function()
+	H.test("Guardião (Naofumi) intercepta um golpe na retaguarda por rodada", function()
 		local sim = Simulator.new({
 			seed = 1,
-			heroes = { { unitId = "brom", slot = 1, level = 10 }, { unitId = "brisa", slot = 3, level = 10 } },
+			heroes = { { unitId = "naofumi", slot = 1, level = 10 }, { unitId = "wendy", slot = 3, level = 10 } },
 			enemies = { { enemyId = "imp_ember", slot = 1, level = 10 } },
 		})
 		sim:newRound()

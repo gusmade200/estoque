@@ -1,0 +1,7 @@
+Coloque aqui os sprites gerados (PNG/WebP/JPG), um arquivo por personagem.
+Nome do arquivo = nome ou ID do personagem. Exemplos:
+  Asta.png  noelle.png  "Naruto Uzumaki.png"  noelle_despertada.png  garou_retrato.png
+Fundo transparente é o ideal; fundo de cor chapada (verde, branco) também funciona.
+Depois rode:
+  python3 tools/art/import_art.py
+  python3 tools/art/build_assets.py

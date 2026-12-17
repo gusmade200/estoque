@@ -50,14 +50,13 @@ local function spriteKey(u: any): string
 	if u.side == "enemy" then
 		return (Enemies.defs :: any)[u.id].sprite
 	end
-	if u.awakened then
-		local key = u.id .. "_awakened"
-		local w = Sprites.size(key)
-		if w and (require(script.Parent.Parent.Assets.SpriteData) :: any)[key] then
-			return key
-		end
+	if u.awakened and Sprites.has(u.id .. "_awakened") then
+		return u.id .. "_awakened"
 	end
-	return u.id
+	if Sprites.has(u.id) then
+		return u.id
+	end
+	return "sil_" .. tostring(u.element) -- sem arte ainda: silhueta neutra
 end
 HUD.spriteKey = spriteKey
 
