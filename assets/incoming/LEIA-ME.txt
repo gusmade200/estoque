@@ -1,7 +1,48 @@
-Coloque aqui os sprites gerados (PNG/WebP/JPG), um arquivo por personagem.
-Nome do arquivo = nome ou ID do personagem. Exemplos:
-  Asta.png  noelle.png  "Naruto Uzumaki.png"  noelle_despertada.png  garou_retrato.png
+Coloque aqui os sprites gerados (PNG, WebP ou JPG), um arquivo por personagem.
 Fundo transparente é o ideal; fundo de cor chapada (verde, branco) também funciona.
+Corpo inteiro, virado para a DIREITA, pés na base da imagem.
+
+Nomes aceitos: o ID ou o nome do personagem. Sufixos: _despertada (forma despertada), _retrato (rosto).
+Exemplos: asta.png  "Naruto Uzumaki.png"  noelle_despertada.png  garou_retrato.png
+
 Depois rode:
   python3 tools/art/import_art.py
   python3 tools/art/build_assets.py
+
+Lista de arquivos esperados (ID  ->  personagem):
+  asta.png  ->  Asta   (despertada: asta_despertada.png)
+  noelle.png  ->  Noelle Silva   (despertada: noelle_despertada.png)
+  naruto.png  ->  Naruto Uzumaki   (despertada: naruto_despertada.png)
+  sasuke.png  ->  Sasuke Uchiha   (despertada: sasuke_despertada.png)
+  itachi.png  ->  Itachi Uchiha   (despertada: itachi_despertada.png)
+  rock_lee.png  ->  Rock Lee   (despertada: rock_lee_despertada.png)
+  temari.png  ->  Temari   (despertada: temari_despertada.png)
+  gaara.png  ->  Gaara   (despertada: gaara_despertada.png)
+  saitama.png  ->  Saitama   (despertada: saitama_despertada.png)
+  garou.png  ->  Garou   (despertada: garou_despertada.png)
+  goku.png  ->  Son Goku   (despertada: goku_despertada.png)
+  vegeta.png  ->  Vegeta   (despertada: vegeta_despertada.png)
+  jinwoo.png  ->  Sung Jin-Woo   (despertada: jinwoo_despertada.png)
+  igris.png  ->  Igris   (despertada: igris_despertada.png)
+  gon.png  ->  Gon Freecss   (despertada: gon_despertada.png)
+  killua.png  ->  Killua Zoldyck   (despertada: killua_despertada.png)
+  kurapika.png  ->  Kurapika   (despertada: kurapika_despertada.png)
+  luffy.png  ->  Monkey D. Luffy   (despertada: luffy_despertada.png)
+  usopp.png  ->  Usopp   (despertada: usopp_despertada.png)
+  shanks.png  ->  Shanks   (despertada: shanks_despertada.png)
+  deku.png  ->  Izuku Midoriya / Deku   (despertada: deku_despertada.png)
+  bakugo.png  ->  Katsuki Bakugo   (despertada: bakugo_despertada.png)
+  cu_chulainn.png  ->  Cú Chulainn / Lancer   (despertada: cu_chulainn_despertada.png)
+  artoria.png  ->  Artoria Pendragon / Saber   (despertada: artoria_despertada.png)
+  kazuma.png  ->  Kazuma Satou   (despertada: kazuma_despertada.png)
+  aqua.png  ->  Aqua   (despertada: aqua_despertada.png)
+  naofumi.png  ->  Naofumi Iwatani   (despertada: naofumi_despertada.png)
+  raphtalia.png  ->  Raphtalia   (despertada: raphtalia_despertada.png)
+  ichigo.png  ->  Ichigo Kurosaki   (despertada: ichigo_despertada.png)
+  rukia.png  ->  Rukia Kuchiki   (despertada: rukia_despertada.png)
+  edward.png  ->  Edward Elric   (despertada: edward_despertada.png)
+  alphonse.png  ->  Alphonse Elric   (despertada: alphonse_despertada.png)
+  shinobu.png  ->  Shinobu Kocho   (despertada: shinobu_despertada.png)
+  tengen.png  ->  Tengen Uzui   (despertada: tengen_despertada.png)
+  wendy.png  ->  Wendy Marvell   (despertada: wendy_despertada.png)
+  natsu.png  ->  Natsu Dragneel   (despertada: natsu_despertada.png)
