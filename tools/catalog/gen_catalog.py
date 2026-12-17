@@ -1,4 +1,8 @@
-"""Gera o catálogo do jogo a partir de docs/PROMPT_MESTRE.md.
+"""Gera o catálogo do jogo: estrutura de jogo de docs/PROMPT_MESTRE.md + elenco original de roster.py.
+
+O prompt usa personagens de terceiros só como referência de vaga; nenhum nome, aparência ou
+texto desses personagens vai para o jogo. Identidade (nome, título, visual, habilidades,
+vínculos) vem de tools/catalog/roster.py.
 
 Saídas:
   src/shared/Config/Catalog.luau   (36 unidades, dados de referência e despertar)
@@ -18,6 +22,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from roster import AWAKENING_FIXES, BONDS as ROSTER_BONDS, DESCRIPTION_FIXES, HEROES  # noqa: E402
 SRC = ROOT / "docs" / "PROMPT_MESTRE.md"
 
 ELEMENTS = {"Água": "agua", "Fogo": "fogo", "Terra": "terra", "Luz": "luz", "Escuridão": "escuridao"}
@@ -25,20 +31,15 @@ RARITIES = {"3 estrelas": "r3", "4 estrelas": "r4", "5 estrelas": "r5", "Mítico
             "Secreto": "secreto", "Divino": "divino"}
 
 # Arte provisória gerada por código já existente (tools/art). Todo o resto começa pendente.
-PLACEHOLDER_SPRITES = {"asta", "noelle", "naruto", "sasuke", "saitama", "garou", "naofumi", "wendy"}
-PLACEHOLDER_AWAKENED = {"noelle"}
+PLACEHOLDER_SPRITES = {"kael", "lira", "ryo", "brasa", "orin", "varg", "brom", "brisa"}
+PLACEHOLDER_AWAKENED = {"lira"}
 
-# Arma principal das unidades do marco A (as demais ficam descritas em visualAnchors).
-WEAPONS = {
-    "asta": "espada antimagia preta enorme",
-    "noelle": "varinha (base); lança de água (despertada)",
-    "naruto": "Rasengan e clones (sem arma fixa)",
-    "sasuke": "espada reta e Chidori",
-    "saitama": "punhos (luvas vermelhas)",
-    "garou": "artes marciais de mãos abertas",
-    "naofumi": "escudo lendário no braço",
-    "wendy": "magia de ar nas mãos",
-}
+
+
+def fix_awakening(text: str) -> str:
+    for a, b in AWAKENING_FIXES.items():
+        text = text.replace(a, b)
+    return text
 
 
 def lua_str(s: str) -> str:
@@ -108,34 +109,29 @@ def parse() -> tuple[list[dict], list[dict]]:
         el_role = fields["Tipo elemental e papel"].split(";", 1)
         bonds = re.findall(r"(B\d\d)", fields.get("Vínculos", ""))
         idx = index[uid]
+        hero = HEROES[uid]
         unit = dict(
             code=code,
-            id=uid,
-            displayName=title.strip(),
-            referenceCharacter=fields["Personagem de referência"],
-            referenceFranchise=fields["Anime/franquia"],
-            referenceVersion=fields["Versão base"],
+            slot=uid,
+            id=hero["id"],
+            displayName=hero["name"],
+            title=hero["title"],
             sheetRarity=RARITIES[fields["Raridade base"]],
             rarity=idx["rarity"],
             element=ELEMENTS[el_role[0].strip()],
             role=el_role[1].strip() if len(el_role) > 1 else idx["role"],
-            visualAnchors=bold("Preservar na forma base"),
-            costumeDescription=fields["Versão base"],
-            weapon=WEAPONS.get(uid, "ver visualAnchors"),
-            awakeningName=fields["Nome do despertar"],
-            awakeningKind=fields["Natureza do despertar"],
-            awakeningVisual=bold("Forma despertada"),
-            awakeningEffects=bold("Mudança de gameplay no despertar"),
-            composition=bold("Composição visual"),
-            abilities=abilities,
+            visualAnchors=hero["look"],
+            weapon=hero["weapon"],
+            awakeningName=hero["awakening"],
+            awakeningVisual=hero["awakeningLook"],
+            awakeningEffects=fix_awakening(bold("Mudança de gameplay no despertar")),
+            abilities=[dict(slot=a["slot"], name=hero["abilities"][k],
+                            description=DESCRIPTION_FIXES.get(a["description"], a["description"]))
+                       for k, a in enumerate(abilities)],
             bondIds=bonds,
-            splashPrompt=prompts[0] if prompts else "",
-            awakeningPrompt=prompts[1] if len(prompts) > 1 else "",
         )
-        # coerência índice × ficha
-        assert unit["displayName"] == idx["displayName"], (uid, unit["displayName"], idx["displayName"])
+        assert len(abilities) == 4, (uid, len(abilities))
         assert unit["element"] == idx["element"], (uid, "element")
-        assert unit["referenceCharacter"] == idx["referenceCharacter"], (uid, "ref")
         units.append(unit)
 
     # vínculos
@@ -145,21 +141,22 @@ def parse() -> tuple[list[dict], list[dict]]:
         if bm:
             bid, pair, fr, name, conn, bonus = bm.groups()
             members = [u["id"] for u in units if bid in u["bondIds"]]
-            bonds.append(dict(id=bid, pair=pair, referenceFranchise=fr, name=name, narrativeConnection=conn,
-                              bonusText=bonus, unitIds=members))
+            names = [u["displayName"] for u in units if bid in u["bondIds"]]
+            rname, story, text = ROSTER_BONDS[bid]
+            bonds.append(dict(id=bid, pair=" + ".join(names), name=rname, narrativeConnection=story,
+                              bonusText=text, unitIds=members))
     return units, bonds
 
 
 def write_luau(units, bonds):
-    out = ["--!strict", "-- GERADO por tools/catalog/gen_catalog.py a partir de docs/PROMPT_MESTRE.md. Não editar à mão.",
-           "-- Dados de referência das 36 unidades. Números de combate ficam em Config/Kits.", "", "return {"]
+    out = ["--!strict", "-- GERADO por tools/catalog/gen_catalog.py (elenco original: tools/catalog/roster.py). Não editar à mão.",
+           "-- 36 heróis originais. Números de combate ficam em Config/Kits.", "", "return {"]
     for u in units:
         sprite = "placeholder_code" if u["id"] in PLACEHOLDER_SPRITES else "pendente"
         awk = "placeholder_code" if u["id"] in PLACEHOLDER_AWAKENED else "pendente"
         out.append("\t{")
-        for k in ("id", "displayName", "referenceCharacter", "referenceFranchise", "referenceVersion", "rarity",
-                  "sheetRarity", "element", "role", "visualAnchors", "costumeDescription", "weapon", "awakeningName",
-                  "awakeningKind", "awakeningVisual", "awakeningEffects"):
+        for k in ("id", "displayName", "title", "rarity", "sheetRarity", "element", "role", "visualAnchors", "weapon",
+                  "awakeningName", "awakeningVisual", "awakeningEffects"):
             out.append(f"\t\t{k} = {lua_str(u[k])},")
         out.append("\t\tbondIds = { " + ", ".join(lua_str(b) for b in u["bondIds"]) + " },")
         out.append("\t\tabilities = {")
@@ -179,11 +176,11 @@ def write_luau(units, bonds):
     out.append("}")
     (ROOT / "src/shared/Config/Catalog.luau").write_text("\n".join(out) + "\n", encoding="utf-8")
 
-    out = ["--!strict", "-- GERADO por tools/catalog/gen_catalog.py a partir de docs/PROMPT_MESTRE.md. Não editar à mão.",
+    out = ["--!strict", "-- GERADO por tools/catalog/gen_catalog.py (elenco original: tools/catalog/roster.py). Não editar à mão.",
            "-- Textos e participantes dos 20 vínculos. Efeitos numéricos ficam em Config/BondEffects.", "", "return {"]
     for b in bonds:
         out.append("\t{")
-        for k in ("id", "name", "pair", "referenceFranchise", "narrativeConnection", "bonusText"):
+        for k in ("id", "name", "pair", "narrativeConnection", "bonusText"):
             out.append(f"\t\t{k} = {lua_str(b[k])},")
         out.append("\t\tunitIds = { " + ", ".join(lua_str(x) for x in b["unitIds"]) + " },")
         out.append("\t},")
@@ -192,8 +189,8 @@ def write_luau(units, bonds):
 
 
 SPRITE_RECIPE = (
-    "Sprite de batalha de {ref}, de {fr}, versão {ver}, para RPG em pixel art. Preservar integralmente os sinais de "
-    "identidade da ficha: {anchors} Arma/assinatura: {weapon}. Corpo inteiro em quadros de 96×96, vista lateral de três "
+    "Sprite de batalha de {name}, {title}, personagem original do Pixel Bonds, para RPG em pixel art. Preservar os "
+    "sinais de identidade: {anchors} Arma/assinatura: {weapon}. Corpo inteiro em quadros de 96×96, vista lateral de três "
     "quartos, voltado à direita, pivot fixo nos pés e fundo transparente. Produzir a animação {anim} com {n} quadros em "
     "ordem; mesma escala, roupa, rosto e arma em todos os quadros. Sem texto, moldura, sombras de chão incorporadas ou "
     "elementos cortados. Se a arma não couber, aumentar a área do quadro e padronizar o atlas, sem encolher só esse "
@@ -204,16 +201,20 @@ ANIMS = [("idle", 4), ("ataque básico", 6), ("habilidade", 6), ("ultimate", 8),
 
 def write_docs(units):
     md = ["# Prompts de arte — Pixel Bonds", "",
-          "Gerado por `tools/catalog/gen_catalog.py` a partir das fichas de `docs/PROMPT_MESTRE.md`.",
+          "Gerado por `tools/catalog/gen_catalog.py` (elenco original de `tools/catalog/roster.py`).",
+          "Todos os personagens são originais. Não pedir, citar nem imitar personagens de outras obras nos geradores.",
           "Estes textos são especificação: nenhum asset final existe até haver arquivo verificável no manifesto.", ""]
     for u in units:
         md += [f"## {u['code']} — {u['displayName']} (`{u['id']}`)", "",
-               f"- Referência: {u['referenceCharacter']} — {u['referenceFranchise']} — versão: {u['referenceVersion']}",
-               f"- Composição: {u['composition']}", "", "### Splash base", "", "> " + u["splashPrompt"], "",
-               "### Splash despertada", "", "> " + u["awakeningPrompt"], "", "### Sprites (base)", ""]
+               f"- Título: {u['title']} — elemento: {u['element']} — papel: {u['role']}",
+               f"- Visual: {u['visualAnchors']}", "", "### Splash base", "",
+               f"> Ilustração vertical em pixel art detalhada de {u['displayName']}, {u['title']}, personagem original. "
+               f"{u['visualAnchors']} Pose dinâmica com {u['weapon']}, fundo com a cor do elemento, sem texto.", "",
+               "### Splash despertada", "", f"> {u['awakeningName']}: {u['awakeningVisual']}", "",
+               "### Sprites (base)", ""]
         for anim, n in ANIMS:
-            md.append("- " + SPRITE_RECIPE.format(ref=u["referenceCharacter"], fr=u["referenceFranchise"],
-                                                  ver=u["referenceVersion"], anchors=u["visualAnchors"],
+            md.append("- " + SPRITE_RECIPE.format(name=u["displayName"], title=u["title"],
+                                                  anchors=u["visualAnchors"],
                                                   weapon=u["weapon"], anim=anim, n=n))
         md += ["", "### Sprites (despertado)", "",
                f"Mesma receita, substituindo somente: {u['awakeningVisual']}", ""]

@@ -10,9 +10,9 @@ return function(H, req)
 
 	H.test("Normal com o pool completo: cada Secreto 0,0225% e o Divino 0,005%", function()
 		local o = SummonOdds.compute("normal", allIds)
-		H.near(o.units.jinwoo, 0.000225, 1e-12)
-		H.near(o.units.shanks, 0.000225, 1e-12)
-		H.near(o.units.goku, 0.00005, 1e-12)
+		H.near(o.units.umbra, 0.000225, 1e-12)
+		H.near(o.units.corsa, 0.000225, 1e-12)
+		H.near(o.units.helion, 0.00005, 1e-12)
 		H.near(o.tiers.r3, 0.70, 1e-12)
 		local total = 0
 		for _, p in o.units do

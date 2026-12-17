@@ -12,7 +12,7 @@
 local Kits = {}
 
 Kits.units = {
-	asta = {
+	kael = {
 		roleMods = { hp = 1.0, atk = 1.12, def = 0.95, spd = 1.0 },
 		passive = "sem_magia",
 		skills = {
@@ -42,7 +42,7 @@ Kits.units = {
 			},
 		},
 	},
-	noelle = {
+	lira = {
 		roleMods = { hp = 1.05, atk = 1.0, def = 1.0, spd = 0.98 },
 		passive = "orgulho_real",
 		skills = {
@@ -69,7 +69,7 @@ Kits.units = {
 			},
 		},
 	},
-	naruto = {
+	ryo = {
 		roleMods = { hp = 1.05, atk = 1.05, def = 0.95, spd = 1.0 },
 		passive = "persistencia",
 		skills = {
@@ -92,7 +92,7 @@ Kits.units = {
 			},
 		},
 	},
-	sasuke = {
+	brasa = {
 		roleMods = { hp = 0.95, atk = 1.12, def = 0.9, spd = 1.04 },
 		passive = "olhar_analitico",
 		skills = {
@@ -120,7 +120,7 @@ Kits.units = {
 			},
 		},
 	},
-	saitama = {
+	orin = {
 		roleMods = { hp = 1.1, atk = 1.1, def = 1.0, spd = 0.97 },
 		passive = "calma_absoluta",
 		skills = {
@@ -139,7 +139,7 @@ Kits.units = {
 			},
 		},
 	},
-	garou = {
+	varg = {
 		roleMods = { hp = 1.0, atk = 1.12, def = 1.0, spd = 1.03 },
 		passive = "adaptacao",
 		skills = {
@@ -160,7 +160,7 @@ Kits.units = {
 			},
 		},
 	},
-	naofumi = {
+	brom = {
 		roleMods = { hp = 1.45, atk = 0.7, def = 1.5, spd = 0.95 },
 		passive = "guardiao",
 		skills = {
@@ -182,7 +182,7 @@ Kits.units = {
 			},
 		},
 	},
-	wendy = {
+	brisa = {
 		roleMods = { hp = 1.0, atk = 0.85, def = 1.0, spd = 1.02 },
 		passive = "apoio_do_vento",
 		skills = {

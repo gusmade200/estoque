@@ -1,8 +1,8 @@
-"""Poses provisórias (idle, quadro 0) das 8 unidades do marco A + Noelle despertada.
+"""Sprites provisórios (idle, quadro 0) dos heróis originais do marco A que ainda não têm arte final.
 
 Quadro 96x96, pivot nos pés (y=89), vista lateral de três quartos voltada à direita.
-Arte provisória gerada por código para validar estilo, escala e identidade; registrar
-como placeholder no ASSET_MANIFEST até a arte final ser aprovada.
+Quando existir assets/final/<id>.png (arte gerada e convertida por tools/art/pixelize.py), ela
+substitui o provisório. Todos os personagens são originais do Pixel Bonds.
 """
 from __future__ import annotations
 
@@ -75,7 +75,7 @@ def head(s: Sprite, skin):
 
 def eyes(s: Sprite, iris, kind: str = "anime", lash=BLACK, y=33):
     F = s.layer()
-    if kind == "dot":  # Saitama
+    if kind == "dot":  # Orin
         F.rect(50, y + 2, 51, y + 3, lash)
         F.rect(57, y + 2, 57, y + 3, lash)
         F.line([(49, y), (52, y)], shade(SKIN, 0.75))
@@ -138,421 +138,290 @@ def glow(s: Sprite, cx, cy, r, core, edge):
 # ---------------------------------------------------------------------------
 # personagens
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# personagens originais (provisórios até a arte final)
+# ---------------------------------------------------------------------------
+SKIN_BROWN = rgb("a86a45")
 
-def asta() -> Sprite:
+
+def lira(awakened=False) -> Sprite:
+    """Aquamante da Corte: pele morena, coque trançado azul-marinho, túnica branca e verde-água, cajado de coral."""
     s = Sprite()
-    hair = rgb("b9bcc4")
-    shirt = rgb("e9e1cf")
-    cloak = rgb("25222c")
-    # espada antimagia apoiada no ombro (lâmina atrás da cabeça)
-    W = s.layer()
-    blade = rgb("2a2730")
-    W.poly([(46, 52), (55, 46), (18, 4), (8, 12)], blade)
-    W.poly([(8, 12), (18, 4), (12, 1), (4, 7)], shade(blade, 1.2))
-    for (x, y) in ((24, 22), (32, 30), (16, 14), (38, 38)):
-        W.px(x, y, rgb("4a4652"))
-        W.px(x + 1, y, rgb("4a4652"))
-    W.line([(12, 9), (48, 48)], rgb("3c3844"))
-    s.add(W, light=1.25)
-    # manto curto às costas
-    C = s.layer()
-    C.poly([(38, 49), (49, 49), (46, 72), (31, 70)], cloak)
-    C.line([(31, 70), (46, 72)], GOLD, 2)
-    C.line([(31, 70), (38, 49)], GOLD)
-    s.add(C)
-    arm(s, 36, 51, 63, cloak, SKIN, back=True)
-    legs(s, rgb("3a3442"), rgb("5a3a28"), stance=1)
-    T = torso(s, shirt)
-    B = s.layer()
-    B.rect(39, 64, 57, 66, rgb("4a3a2a"))
-    B.rect(46, 64, 48, 66, GOLD)
-    s.add(B, shading=False)
-    # gola do manto sobre o ombro
-    C2 = s.layer()
-    C2.poly([(40, 49), (56, 49), (52, 55), (42, 55)], cloak)
-    C2.line([(42, 55), (52, 55)], GOLD)
-    s.add(C2)
-    neck(s, SKIN)
-    head(s, SKIN)
-    # cabelo curto e espetado
-    H = s.layer()
-    H.poly([(33, 34), (34, 22), (38, 16), (46, 13), (55, 14), (61, 19), (63, 27), (58, 26),
-            (52, 24), (44, 26), (40, 30), (38, 38)], hair)
-    for spike in ([(38, 18), (34, 8), (44, 15)], [(45, 14), (46, 4), (52, 13)], [(52, 14), (60, 6), (58, 17)],
-                  [(58, 17), (67, 15), (62, 23)], [(36, 24), (27, 22), (35, 30)], [(35, 31), (28, 36), (37, 36)]):
-        H.poly(spike, hair)
-    s.add(H)
-    # bandana preta com emblema dos Touros Negros
-    D = s.layer()
-    D.poly([(36, 27), (61, 24), (62, 28), (37, 31)], BLACK)
-    D.poly([(33, 28), (37, 27), (36, 34), (31, 35)], BLACK)  # pontas
-    s.add(D, light=1.35)
-    F = s.layer()
-    F.rect(53, 25, 56, 27, WHITE)
-    F.px(52, 24, WHITE)
-    F.px(57, 24, WHITE)
-    F.px(54, 26, BLACK)
-    s.flat(F)
-    eyes(s, rgb("3fae4a"))
-    brows(s, shade(hair, 0.55), angry=True)
-    mouth(s, "grin")
-    # guarda e cabo da espada à frente do ombro
-    G = s.layer()
-    G.poly([(47, 47), (57, 53), (55, 56), (45, 50)], rgb("3c3844"))
-    G.line([(53, 55), (60, 61)], rgb("5a3a28"), 3)
-    s.add(G)
-    # braço da frente segurando o cabo
-    arm_poly(s, [(53, 51), (58, 51), (60, 58), (55, 59)], cloak, (55, 55, 61, 61), SKIN)
-    return s
-
-
-def noelle(awakened=False) -> Sprite:
-    s = Sprite()
-    hair = rgb("e8ecf3")
-    dress = rgb("efe9f4")
-    purple = rgb("8a5bc4")
-    cloak = rgb("24212b")
+    hair = rgb("2a3f86")
+    tunic = rgb("f1efe8")
+    teal = rgb("3cb8a8")
+    coral = rgb("ee6f5c")
     water = rgb("5cc6f2")
-    eye = rgb("e47aa8")
+    skin = SKIN_BROWN
     if awakened:
-        armor = rgb("bfe3f7")
-        armor2 = rgb("7fc4ea")
-        # asas de água às costas
-        A = s.layer()
-        A.poly([(40, 52), (14, 36), (22, 50), (10, 54), (26, 60), (18, 68), (40, 62)], tint(water, 0.25))
+        foam = rgb("dff3fb")
+        A = s.layer()  # aletas de espuma às costas
+        A.poly([(40, 52), (18, 40), (24, 52), (14, 58), (28, 62), (22, 70), (40, 64)], tint(water, 0.35))
         s.add(A, light=1.3, dark=0.8)
-        # lança de água apontada à frente
-        Sp = s.layer()
-        Sp.line([(30, 70), (86, 52)], armor2, 3)
-        Sp.poly([(84, 48), (95, 51), (86, 57)], tint(water, 0.4))
-        s.add(Sp)
-    else:
-        C = s.layer()
-        C.poly([(38, 49), (50, 49), (47, 78), (30, 76)], cloak)
-        C.line([(30, 76), (47, 78)], GOLD)
-        s.add(C)
-    # caudas de cabelo atrás
-    H0 = s.layer()
-    H0.poly([(36, 30), (30, 42), (27, 62), (30, 74), (35, 60), (38, 44)], shade(hair, 0.9))
-    H0.ell(31, 24, 39, 32, hair)
-    s.add(H0)
-    arm(s, 36, 51, 63, armor if awakened else dress, SKIN, back=True)
-    if awakened:
-        legs(s, armor2, armor, stance=1)
-        T = s.layer()
-        T.poly([(40, 49), (56, 49), (60, 76), (36, 76)], armor)
-        T.poly([(36, 76), (60, 76), (58, 80), (38, 80)], armor2)
-        s.add(T)
-        P = s.layer()
-        P.rect(46, 52, 50, 60, armor2)
-        P.poly([(39, 49), (44, 47), (45, 54), (38, 55)], armor2)
-        s.add(P)
-    else:
-        legs(s, rgb("e6e0ea"), rgb("4a3a5a"), stance=0)
-        T = s.layer()
-        T.poly([(40, 49), (56, 49), (61, 78), (35, 78)], dress)
-        s.add(T)
-        P = s.layer()
-        P.line([(35, 77), (61, 77)], purple, 2)
-        P.rect(46, 50, 50, 53, purple)
-        P.line([(48, 54), (48, 70)], shade(purple, 1.1))
-        s.add(P, shading=False)
-    neck(s, SKIN)
-    head(s, SKIN)
-    H = s.layer()
-    H.poly([(34, 36), (34, 24), (40, 17), (50, 15), (58, 17), (62, 23), (62, 30), (57, 27), (54, 30),
-            (51, 26), (46, 29), (42, 27), (39, 33), (38, 42)], hair)
-    H.poly([(56, 22), (63, 28), (64, 42), (60, 40), (59, 30)], hair)
-    s.add(H)
-    # presilhas das caudas
-    Fz = s.layer()
-    Fz.rect(33, 26, 36, 28, purple)
-    s.flat(Fz)
-    eyes(s, eye)
-    brows(s, shade(hair, 0.7))
+    arm(s, 36, 51, 63, tunic, skin, back=True)
+    legs(s, rgb("2d6f78"), rgb("7a4a30"), stance=0)
+    T = s.layer()
+    T.poly([(40, 49), (56, 49), (60, 78), (36, 78)], foam if awakened else tunic)
+    s.add(T)
+    P = s.layer()
+    P.line([(36, 76), (60, 76)], teal, 2)
+    P.line([(44, 50), (40, 76)], teal, 2)
+    P.rect(39, 63, 57, 65, GOLD)
+    s.add(P, shading=False)
+    Sh = s.layer()  # ombreira de concha
+    Sh.ell(50, 47, 60, 55, rgb("f6d8c6"))
+    Sh.line([(52, 50), (58, 50)], rgb("d9a48a"))
+    Sh.line([(52, 52), (58, 52)], rgb("d9a48a"))
+    s.add(Sh)
+    neck(s, skin)
+    head(s, skin)
+    H = s.layer()  # cabelo + coque trançado
+    H.poly([(34, 36), (34, 24), (40, 17), (50, 15), (58, 17), (62, 23), (62, 29), (56, 26), (50, 28),
+            (44, 26), (40, 31), (38, 40)], hair)
+    H.ell(33, 10, 47, 22, hair)
+    s.add(H, light=1.4)
+    Br = s.layer()
+    for y in (12, 15, 18):
+        Br.line([(36, y), (44, y + 1)], shade(hair, 0.7))
+    Br.rect(38, 21, 44, 22, GOLD)
+    s.flat(Br)
+    eyes(s, rgb("2fc4c0"))
+    brows(s, shade(hair, 0.8))
     mouth(s, "smirk")
     if awakened:
-        Hm = s.layer()
-        Hm.poly([(36, 22), (44, 14), (54, 13), (60, 17), (52, 18), (42, 22)], armor2)
-        s.add(Hm)
-        arm(s, 54, 51, 60, armor, SKIN)
+        Cr = s.layer()  # coroa de espuma
+        for x in (40, 44, 48):
+            Cr.ell(x - 2, 6, x + 2, 10, foam)
+        s.add(Cr, shading=False, outline_color=rgb("4aa8d8"))
+    arm(s, 54, 51, 61, foam if awakened else tunic, skin)
+    St = s.layer()  # cajado de coral / tridente
+    if awakened:
+        St.line([(58, 80), (70, 40)], rgb("7fc4ea"), 2)
+        for dx in (-3, 0, 3):
+            St.line([(70 + dx, 40), (71 + dx, 33)], tint(water, 0.3), 1)
     else:
-        arm(s, 54, 51, 61, dress, SKIN)
-        Wd = s.layer()
-        Wd.line([(57, 66), (66, 56)], rgb("6a4a8a"), 2)
-        Wd.px(67, 55, GOLD)
-        s.add(Wd)
-        # espiral de água na mão
-        Wt = s.layer()
-        for (x, y) in ((61, 70), (64, 68), (66, 64), (65, 60), (62, 58), (59, 61)):
-            Wt.ell(x - 1, y - 1, x + 1, y + 1, water)
-        s.add(Wt, shading=False)
+        St.line([(58, 80), (68, 46)], coral, 2)
+        St.line([(66, 52), (62, 48)], coral)
+        St.line([(67, 50), (71, 47)], coral)
+    s.add(St)
+    if not awakened:
+        glow(s, 69, 41, 4, tint(water, 0.5), water)
     return s
 
 
-def naruto() -> Sprite:
+def brasa() -> Sprite:
+    """Duelista das Cinzas: rabo de cavalo cinza, casaco carmesim de gola preta, sabre curvo incandescente."""
     s = Sprite()
-    hair = rgb("f7d34a")
-    orange = rgb("f2862a")
-    black = rgb("2a2a34")
-    arm(s, 36, 51, 63, orange, SKIN, back=True)
-    legs(s, orange, rgb("3a3a46"), stance=1)
-    T = s.layer()
-    T.poly([(39, 49), (57, 49), (58, 71), (38, 71)], orange)
-    s.add(T)
-    B = s.layer()
-    B.poly([(39, 49), (57, 49), (55, 56), (41, 56)], black)  # ombros pretos
-    B.line([(48, 56), (48, 70)], shade(orange, 0.75))
-    B.rect(47, 56, 49, 58, rgb("c03a2a"))
-    s.add(B)
-    neck(s, SKIN)
-    head(s, SKIN)
-    # cabelo loiro espetado
-    H = s.layer()
-    H.poly([(34, 34), (34, 22), (40, 16), (50, 14), (59, 17), (63, 24), (60, 26), (54, 25), (46, 27), (40, 31), (38, 38)], hair)
-    for spike in ([(35, 22), (26, 18), (34, 28)], [(38, 17), (34, 7), (45, 15)], [(45, 15), (50, 4), (53, 14)],
-                  [(53, 15), (62, 8), (60, 19)], [(59, 19), (69, 18), (63, 25)], [(34, 28), (27, 32), (35, 33)],
-                  [(35, 33), (29, 40), (37, 38)]):
-        H.poly(spike, hair)
-    s.add(H)
-    # protetor de testa de Konoha
-    D = s.layer()
-    D.poly([(37, 27), (62, 25), (62, 30), (38, 32)], rgb("23406e"))
-    D.poly([(33, 29), (37, 28), (36, 36), (30, 38)], rgb("23406e"))
-    s.add(D)
-    M = s.layer()
-    M.poly([(49, 25), (62, 24), (62, 29), (49, 30)], rgb("b9c2cc"))
-    s.add(M, light=1.3)
-    F = s.layer()
-    F.line([(53, 27), (57, 26)], rgb("5a6470"))
-    F.px(55, 28, rgb("5a6470"))
-    s.flat(F)
-    eyes(s, rgb("3a8ee6"), y=34)
-    W = s.layer()  # marcas nas bochechas
-    for dy in (0, 2, 4):
-        W.line([(47, 39 + dy), (50, 39 + dy)], shade(SKIN, 0.6))
-        W.line([(58, 39 + dy), (60, 39 + dy)], shade(SKIN, 0.6))
-    s.flat(W)
-    mouth(s, "grin", y=44)
-    # braço da frente com Rasengan
-    arm_poly(s, [(53, 51), (58, 51), (66, 58), (62, 61)], orange, (61, 56, 67, 62), SKIN)
-    glow(s, 69, 55, 6, rgb("8fd8ff"), rgb("2f7ae6"))
-    return s
-
-
-def sasuke() -> Sprite:
-    s = Sprite()
-    hair = rgb("232338")
-    shirt = rgb("e9e6ee")
-    pants = rgb("2c2c40")
-    rope = rgb("7a4ab8")
-    # espada (bainha atrás)
-    W = s.layer()
-    W.line([(30, 76), (44, 58)], rgb("3a3a4a"), 3)
-    s.add(W)
-    arm(s, 36, 51, 63, shirt, SKIN, back=True)
-    legs(s, pants, rgb("2a2a36"), stance=1)
-    T = s.layer()
-    T.poly([(39, 49), (57, 49), (58, 70), (38, 70)], shirt)
-    s.add(T)
-    O = s.layer()  # abertura no peito
-    O.poly([(48, 49), (55, 49), (52, 60)], SKIN)
-    s.add(O, outline=False)
-    R = s.layer()  # corda roxa grossa
-    R.rect(37, 65, 59, 69, rope)
-    R.ell(54, 66, 60, 72, rope)
-    s.add(R)
-    neck(s, SKIN)
-    head(s, SKIN)
-    H = s.layer()
-    H.poly([(34, 38), (33, 24), (39, 16), (50, 13), (59, 16), (63, 23), (62, 30), (58, 26), (55, 29),
-            (52, 24), (47, 29), (44, 24), (40, 32), (40, 42)], hair)
-    for spike in ([(34, 20), (22, 14), (30, 24)], [(33, 25), (20, 26), (33, 30)], [(36, 16), (28, 6), (42, 14)],
-                  [(34, 31), (25, 36), (35, 36)]):
-        H.poly(spike, hair)
-    H.poly([(56, 24), (62, 30), (61, 40), (58, 36)], hair)  # franja
-    s.add(H, light=1.45)
-    eyes(s, rgb("d8282e"), kind="sharp", y=34)
-    F = s.layer()
-    F.px(51, 36, BLACK)
-    F.px(57, 36, BLACK)
-    s.flat(F)
-    brows(s, hair, angry=True, y=32)
-    mouth(s)
-    # braço da frente com Chidori
-    arm_poly(s, [(53, 51), (58, 51), (65, 60), (61, 63)], shirt, (60, 58, 66, 64), SKIN)
-    L = s.layer()
-    bolt = rgb("9fe0ff")
-    for pts in ([(63, 60), (68, 54), (66, 52), (72, 47)], [(64, 61), (71, 60), (70, 57), (77, 58)],
-                [(63, 62), (66, 68), (64, 70), (69, 74)], [(62, 59), (60, 52), (63, 50)]):
-        L.line(pts, bolt, 1)
-    s.add(L, shading=False, outline_color=rgb("2a6ae6"))
-    glow(s, 64, 60, 3, rgb("dff6ff"), rgb("6ac8ff"))
-    return s
-
-
-def saitama() -> Sprite:
-    s = Sprite()
-    yellow = rgb("f4d23c")
-    cape = rgb("f6f4f0")
-    red = rgb("d8323a")
-    C = s.layer()
-    C.poly([(39, 48), (50, 48), (40, 82), (26, 80), (30, 66)], cape)
+    hair = rgb("b8b4b0")
+    coat = rgb("b52a2e")
+    collar = rgb("1f1c26")
+    blade = rgb("ff8a2a")
+    H0 = s.layer()  # rabo de cavalo alto
+    H0.poly([(37, 18), (28, 16), (22, 24), (24, 36), (30, 30), (36, 26)], shade(hair, 0.9))
+    s.add(H0)
+    C = s.layer()  # aba longa do casaco
+    C.poly([(38, 50), (50, 50), (48, 84), (30, 82)], shade(coat, 0.9))
     s.add(C)
-    arm(s, 36, 51, 62, yellow, red, back=True)
-    legs(s, yellow, red, stance=1)
-    torso(s, yellow)
-    B = s.layer()
-    B.rect(39, 64, 57, 66, rgb("2a2a30"))
-    B.rect(46, 63, 49, 67, GOLD)
-    s.add(B, shading=False)
-    CC = s.layer()  # fecho da capa
-    CC.ell(41, 47, 45, 51, cape)
-    CC.ell(51, 47, 55, 51, cape)
-    s.add(CC)
-    neck(s, SKIN)
+    arm(s, 36, 51, 63, coat, SKIN, back=True)
+    legs(s, collar, rgb("2a2230"), stance=2)
+    T = s.layer()
+    T.poly([(39, 49), (57, 49), (59, 76), (37, 76)], coat)
+    s.add(T)
+    G = s.layer()  # gola alta preta e cinto
+    G.poly([(40, 44), (56, 44), (57, 52), (39, 52)], collar)
+    G.rect(38, 64, 58, 66, collar)
+    G.rect(46, 64, 49, 66, GOLD)
+    s.add(G)
     head(s, SKIN)
-    Sh = s.layer()  # brilho da careca
-    Sh.line([(44, 23), (50, 22)], tint(SKIN, 0.6))
-    s.flat(Sh)
-    eyes(s, BLACK, kind="dot", y=33)
-    mouth(s, "neutral", y=43)
-    arm(s, 54, 51, 61, yellow, red, hand_len=5, width=5)
+    H = s.layer()
+    H.poly([(34, 34), (34, 22), (40, 16), (50, 14), (59, 16), (63, 23), (62, 29), (57, 25), (51, 27),
+            (46, 24), (41, 29), (38, 36)], hair)
+    H.poly([(57, 23), (63, 27), (62, 36), (59, 31)], hair)
+    s.add(H, light=1.3)
+    eyes(s, rgb("f0a020"), kind="sharp", y=34)
+    brows(s, shade(hair, 0.55), angry=True, y=32)
+    mouth(s)
+    arm_poly(s, [(53, 51), (58, 51), (64, 59), (60, 62)], coat, (59, 58, 65, 64), SKIN)
+    W = s.layer()  # sabre curvo
+    W.line([(62, 60), (70, 54), (78, 46), (84, 36)], blade, 2)
+    W.line([(60, 63), (63, 60)], rgb("3a2a20"), 2)
+    s.add(W, light=1.4, outline_color=rgb("7a1a10"))
+    E = s.layer()  # faíscas
+    for (x, y) in ((86, 32), (80, 40), (88, 40), (74, 46)):
+        E.px(x, y, rgb("ffe07a"))
+    s.flat(E)
     return s
 
 
-def garou() -> Sprite:
+def varg() -> Sprite:
+    """Fera Insone: cabelo prateado com orelhas de lobo, máscara de focinho, tatuagens azuis, faixas vermelhas."""
     s = Sprite()
-    hair = rgb("c7cdd6")
-    shirt = rgb("26242e")
-    pants = rgb("e6dcc4")
-    # mão de trás aberta, guarda marcial
-    arm_poly(s, [(38, 51), (43, 51), (32, 60), (29, 57)], shirt, (25, 54, 31, 60), SKIN, back=True)
-    legs(s, pants, rgb("3a3640"), stance=3, wide=True)
+    hair = rgb("d6dae2")
+    pants = rgb("22202a")
+    tattoo = rgb("2a4aa0")
+    red = rgb("c8282e")
+    arm_poly(s, [(38, 51), (43, 51), (32, 60), (29, 57)], SKIN, (25, 54, 31, 60), SKIN, back=True)
+    legs(s, pants, SKIN, stance=3, wide=True)
     P = s.layer()  # calça larga
-    P.poly([(37, 68), (59, 68), (61, 80), (35, 80)], pants)
+    P.poly([(37, 66), (59, 66), (62, 82), (34, 82)], pants)
     s.add(P)
-    T = s.layer()
-    T.poly([(40, 49), (56, 49), (57, 69), (39, 69)], shirt)
-    s.add(T, light=1.35)
+    T = s.layer()  # peito nu
+    T.poly([(40, 49), (56, 49), (57, 67), (39, 67)], SKIN)
+    s.add(T)
+    Tt = s.layer()
+    Tt.line([(42, 53), (46, 58), (43, 62)], tattoo)
+    Tt.line([(54, 52), (50, 57), (53, 62)], tattoo)
+    Tt.rect(38, 64, 58, 66, red)
+    s.flat(Tt)
     neck(s, SKIN)
     head(s, SKIN)
     H = s.layer()
     H.poly([(34, 36), (34, 22), (40, 15), (50, 13), (59, 16), (63, 24), (59, 25), (52, 23), (45, 26), (40, 31), (39, 40)], hair)
-    for spike in ([(35, 26), (21, 22), (33, 31)], [(36, 18), (24, 12), (38, 22)], [(40, 15), (38, 4), (47, 13)],
-                  [(34, 32), (24, 34), (35, 37)], [(58, 16), (66, 10), (63, 22)]):
+    for spike in ([(35, 26), (24, 24), (33, 31)], [(34, 32), (26, 36), (35, 37)], [(58, 16), (64, 12), (62, 22)]):
         H.poly(spike, hair)
+    H.poly([(38, 17), (36, 4), (46, 14)], hair)  # orelha de lobo
+    H.poly([(48, 13), (52, 2), (57, 14)], hair)
     s.add(H)
-    eyes(s, rgb("e0c040"), kind="sharp", y=33)
-    brows(s, shade(hair, 0.5), angry=True, y=31)
-    mouth(s, "smirk")
-    # mão da frente aberta à frente
-    arm_poly(s, [(53, 51), (58, 51), (66, 56), (63, 59)], shirt, (63, 53, 69, 59), SKIN)
-    Fg = s.layer()
+    Ei = s.layer()
+    Ei.poly([(39, 14), (38, 8), (44, 14)], rgb("e6a0a8"))
+    Ei.poly([(50, 13), (52, 6), (55, 13)], rgb("e6a0a8"))
+    s.flat(Ei)
+    eyes(s, rgb("e0c040"), kind="sharp", y=32)
+    brows(s, shade(hair, 0.5), angry=True, y=30)
+    M = s.layer()  # máscara de focinho cinza
+    M.poly([(46, 38), (60, 37), (64, 41), (60, 46), (47, 46)], rgb("7c808c"))
+    s.add(M)
+    Mn = s.layer()
+    Mn.rect(62, 40, 63, 41, BLACK)
+    s.flat(Mn)
+    arm_poly(s, [(53, 51), (58, 51), (66, 56), (63, 59)], SKIN, (63, 53, 69, 59), SKIN)
+    Wr = s.layer()  # faixas nos punhos e garras
+    Wr.rect(61, 55, 64, 59, red)
     for i in range(3):
-        Fg.line([(68, 53 + i * 2), (71, 52 + i * 2)], SKIN)
-    s.add(Fg, shading=False)
+        Wr.line([(68, 53 + i * 2), (72, 51 + i * 2)], WHITE)
+    s.add(Wr, shading=False)
     return s
 
 
-def naofumi() -> Sprite:
+def brom() -> Sprite:
+    """Muralha Anã: barba ruiva trançada, capacete com chifres curtos, escudo-muralha maior que o corpo."""
     s = Sprite()
-    hair = rgb("22222c")
-    armor = rgb("4a4a56")
-    cloak = rgb("3f8a4a")
-    fur = rgb("e8e2d0")
-    C = s.layer()
-    C.poly([(37, 49), (51, 49), (46, 80), (28, 78)], cloak)
-    s.add(C)
-    arm(s, 36, 51, 63, armor, SKIN, back=True)
-    legs(s, rgb("3a3a44"), rgb("5a4030"), stance=1)
+    beard = rgb("c8602a")
+    iron = rgb("7c8290")
+    leather = rgb("7a5030")
+    wood = rgb("8a5a32")
+    arm(s, 37, 58, 68, leather, SKIN, back=True, width=6)
+    # anão: pernas curtas, tronco largo
+    L = s.layer()
+    L.rect(40, 76, 46, 85, rgb("4a3a30"))
+    L.rect(50, 76, 56, 85, rgb("5a4636"))
+    s.add(L)
+    B = s.layer()
+    B.rect(38, 84, 47, 89, rgb("3a2a22"))
+    B.rect(49, 84, 59, 89, rgb("3a2a22"))
+    s.add(B)
     T = s.layer()
-    T.poly([(39, 49), (57, 49), (58, 71), (38, 71)], armor)
-    T.rect(38, 64, 58, 66, rgb("5a4030"))
+    T.poly([(37, 54), (59, 54), (61, 78), (35, 78)], iron)
+    T.rect(35, 70, 61, 72, leather)
     s.add(T)
-    Fur = s.layer()
-    Fur.ell(37, 45, 57, 53, fur)
-    s.add(Fur)
-    neck(s, SKIN)
-    head(s, SKIN)
-    H = s.layer()
-    H.poly([(34, 38), (33, 24), (39, 16), (49, 13), (58, 15), (63, 22), (63, 30), (59, 26), (56, 30), (53, 25),
-            (49, 30), (46, 25), (41, 31), (39, 42)], hair)
-    for spike in ([(36, 18), (28, 12), (38, 22)], [(45, 14), (44, 7), (51, 13)], [(34, 30), (27, 33), (35, 35)]):
-        H.poly(spike, hair)
-    s.add(H, light=1.4)
-    eyes(s, rgb("4ab05a"), y=34)
-    brows(s, hair, angry=True, y=32)
-    mouth(s)
-    # escudo lendário no braço da frente, sempre visível
-    arm(s, 53, 51, 60, armor, SKIN)
-    Sh = s.layer()
-    Sh.poly([(57, 50), (69, 50), (70, 64), (63, 73), (56, 64)], rgb("6fb86a"))
-    s.add(Sh, light=1.3)
+    Hd = s.layer()  # cabeça mais baixa
+    Hd.ell(36, 28, 60, 54, SKIN)
+    s.add(Hd)
+    Bd = s.layer()  # barba trançada
+    Bd.poly([(40, 44), (60, 43), (58, 56), (52, 70), (48, 70), (44, 56)], beard)
+    s.add(Bd)
+    Bt = s.layer()
+    Bt.rect(48, 60, 52, 61, GOLD)
+    Bt.rect(48, 66, 52, 67, GOLD)
+    s.flat(Bt)
+    Hm = s.layer()  # capacete com chifres curtos
+    Hm.ell(35, 22, 61, 40, iron)
+    Hm.rect(35, 34, 61, 37, shade(iron, 0.8))
+    Hm.poly([(36, 28), (28, 20), (32, 30)], rgb("efe6d0"))
+    Hm.poly([(60, 28), (66, 18), (63, 30)], rgb("efe6d0"))
+    s.add(Hm, light=1.35)
+    F = s.layer()
+    F.rect(50, 40, 52, 42, BLACK)
+    F.rect(56, 40, 57, 42, BLACK)
+    F.line([(49, 38), (53, 39)], beard)
+    F.line([(55, 39), (58, 38)], beard)
+    s.flat(F)
+    Sh = s.layer()  # escudo-muralha à frente
+    Sh.rect(56, 30, 76, 88, wood)
+    s.add(Sh, light=1.2)
     Rim = s.layer()
-    Rim.poly([(59, 52), (67, 52), (68, 63), (63, 70), (58, 63)], rgb("3c8a48"))
+    Rim.rect(56, 30, 76, 32, iron)
+    Rim.rect(56, 86, 76, 88, iron)
+    Rim.rect(56, 30, 57, 88, iron)
+    Rim.rect(75, 30, 76, 88, iron)
+    Rim.rect(56, 58, 76, 60, iron)
     s.add(Rim, outline=False)
-    Gm = s.layer()
-    Gm.ell(60, 56, 66, 62, rgb("4ae07a"))
-    Gm.px(62, 57, WHITE)
-    s.add(Gm, shading=False)
+    Rn = s.layer()  # runa de pedra
+    Rn.ell(61, 47, 71, 57, rgb("9aa0a8"))
+    Rn.line([(66, 48), (66, 56)], rgb("4ae0c0"))
+    Rn.line([(63, 51), (69, 53)], rgb("4ae0c0"))
+    s.flat(Rn)
     return s
 
 
-def wendy() -> Sprite:
+def brisa() -> Sprite:
+    """Tecelã de Nuvens: tranças azul-céu com laços brancos, vestido branco e lilás, pipa de pano."""
     s = Sprite()
-    hair = rgb("3a62d8")
-    dress = rgb("4a7ae0")
-    light = rgb("eaf2ff")
-    H0 = s.layer()  # caudas atrás
-    H0.poly([(36, 30), (28, 44), (24, 64), (27, 76), (33, 62), (38, 44)], shade(hair, 0.92))
+    hair = rgb("7cc8f0")
+    dress = rgb("f4f2fa")
+    lilac = rgb("b49ae6")
+    cloud = rgb("ffffff")
+    H0 = s.layer()  # trança de trás
+    H0.poly([(36, 30), (30, 44), (28, 62), (32, 66), (36, 50), (39, 40)], shade(hair, 0.9))
     s.add(H0)
-    arm(s, 37, 51, 62, light, SKIN, back=True, width=4)
-    legs(s, SKIN, rgb("e8eef8"), stance=0)
-    BootL = s.layer()
-    BootL.rect(41, 76, 45, 85, light)
-    BootL.rect(49, 76, 53, 85, light)
-    s.add(BootL)
+    arm(s, 37, 51, 62, dress, SKIN, back=True, width=4)
+    legs(s, SKIN, lilac, stance=0)
     T = s.layer()
-    T.poly([(41, 50), (55, 50), (60, 72), (36, 72)], dress)
+    T.poly([(41, 50), (55, 50), (60, 74), (36, 74)], dress)
     s.add(T)
     Tr = s.layer()
-    Tr.line([(36, 71), (60, 71)], light, 2)
-    Tr.rect(42, 50, 54, 53, light)
+    Tr.line([(36, 73), (60, 73)], lilac, 2)
+    Tr.rect(41, 58, 55, 60, lilac)
     s.add(Tr, shading=False)
+    Cl = s.layer()  # nuvenzinhas aos pés
+    for (x, y) in ((34, 86), (40, 88), (56, 88), (62, 86)):
+        Cl.ell(x - 3, y - 2, x + 3, y + 2, cloud)
+    s.add(Cl, shading=False, outline_color=rgb("9ad0f0"))
     neck(s, SKIN)
     head(s, SKIN)
     H = s.layer()
     H.poly([(34, 38), (34, 24), (40, 17), (50, 14), (58, 16), (62, 22), (62, 30), (58, 27), (55, 31), (52, 26),
             (48, 31), (44, 27), (40, 33), (39, 44)], hair)
-    H.poly([(58, 22), (64, 28), (65, 44), (61, 42), (60, 30)], hair)
-    H.poly([(61, 34), (66, 46), (68, 62), (64, 70), (62, 56), (60, 44)], hair)  # cauda da frente
+    H.poly([(60, 30), (64, 40), (65, 58), (62, 62), (60, 46)], hair)  # trança da frente
     s.add(H)
     Bw = s.layer()
-    Bw.rect(32, 26, 36, 29, WHITE)
-    Bw.rect(60, 31, 63, 33, WHITE)
+    Bw.poly([(31, 26), (36, 28), (31, 31)], WHITE)
+    Bw.poly([(60, 60), (66, 62), (62, 66)], WHITE)
     s.add(Bw)
-    eyes(s, rgb("8a5a3a"), y=34)
+    eyes(s, rgb("6a5ac8"), y=34)
     mouth(s, "open", y=44)
-    arm_poly(s, [(53, 51), (57, 51), (63, 59), (60, 61)], light, (59, 57, 64, 62), SKIN)
-    Wd = s.layer()  # círculo de vento nas mãos
-    Wd.ell(62, 50, 78, 66, (0, 0, 0, 0))
-    wind = rgb("bff3ff")
-    for (a, b) in (((64, 54), (70, 50)), ((72, 51), (77, 56)), ((77, 60), (72, 65)), ((68, 66), (63, 62))):
-        Wd.line([a, b], wind, 1)
+    arm_poly(s, [(53, 51), (57, 51), (62, 57), (59, 59)], dress, (58, 55, 63, 60), SKIN)
+    St = s.layer()  # linha e pipa
+    St.line([(62, 56), (70, 44), (76, 30)], rgb("8a8a9a"))
+    s.flat(St)
+    K = s.layer()
+    K.poly([(76, 18), (84, 26), (76, 34), (68, 26)], rgb("ffb0c8"))
+    K.poly([(76, 18), (84, 26), (76, 26)], rgb("ffe08a"))
+    s.add(K)
+    Wd = s.layer()
+    for (a, b) in (((80, 36), (86, 40)), ((70, 38), (66, 44)), ((84, 30), (90, 30))):
+        Wd.line([a, b], rgb("bff3ff"))
     s.add(Wd, shading=False, outline_color=rgb("4aa8d8"))
     return s
 
 
+# Kael, Ryo e Orin já têm arte final em assets/final (geradas e convertidas para pixel art).
 ROSTER = {
-    "asta": asta,
-    "noelle": noelle,
-    "naruto": naruto,
-    "sasuke": sasuke,
-    "saitama": saitama,
-    "garou": garou,
-    "naofumi": naofumi,
-    "wendy": wendy,
+    "lira": lira,
+    "brasa": brasa,
+    "varg": varg,
+    "brom": brom,
+    "brisa": brisa,
 }
 
 
@@ -560,5 +429,5 @@ def build_all():
     out = {}
     for uid, fn in ROSTER.items():
         out[uid] = fn().finish()
-    out["noelle_awakened"] = noelle(awakened=True).finish()
+    out["lira_awakened"] = lira(awakened=True).finish()
     return out

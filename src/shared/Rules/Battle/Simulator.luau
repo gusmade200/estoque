@@ -815,7 +815,7 @@ function Simulator:act(actorUid: number, decision: Decision): (boolean, string?)
 			return false, "alvo inválido"
 		end
 		chosen = self.byUid[pick :: number]
-		-- Guardião (Naofumi): intercepta um golpe único direcionado à retaguarda por rodada
+		-- Guardião (Brom): intercepta um golpe único direcionado à retaguarda por rodada
 		if skill.target == "enemy" and not chosen.front then
 			for _, g in self:alive(chosen.side) do
 				if g.passive == "guardiao" and g ~= chosen and g.pstate.intercepts > 0 then
@@ -889,6 +889,7 @@ function Simulator:unitView(u: any): any
 		boss = u.boss,
 		hp = u.hp,
 		maxHp = u.maxHp,
+		spd = self:effSpd(u),
 		shield = self:shieldTotal(u),
 		energy = u.energy,
 		energyMax = Combat.energyMax,

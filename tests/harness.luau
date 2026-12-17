@@ -5,6 +5,15 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 
 local Harness = {}
+-- globais extras injetadas nos módulos (ex.: classes do Roblox emuladas pelo renderizador)
+Harness.globals = {} :: { [string]: any }
+local function globalLookup(_, k)
+	local v = Harness.globals[k]
+	if v ~= nil then
+		return v
+	end
+	return (_G :: any)[k]
+end
 
 local cache: { [string]: any } = {}
 local nodes: { [string]: any } = {}
@@ -46,7 +55,10 @@ local function loadModule(path: string, self: any)
 			assert(type(target) == "table" and meta[target], "require recebeu algo que não é um módulo: " .. tostring(target))
 			return loadModule(meta[target].path, target)
 		end,
-	}, { __index = _G })
+	}, { __index = globalLookup })
+		for gk, gv in Harness.globals do
+			env[gk] = gv
+		end
 	local chunk = luau.load(source, { debugName = file, environment = env })
 	local result = chunk()
 	cache[path] = result
@@ -100,7 +112,10 @@ loadModule = function(path: string, self: any)
 				assert(type(target) == "table" and meta[target], "require inválido")
 				return loadModule(meta[target].path, target)
 			end,
-		}, { __index = _G })
+		}, { __index = globalLookup })
+		for gk, gv in Harness.globals do
+			env[gk] = gv
+		end
 		local result = luau.load(source, { debugName = path .. ".luau", environment = env })()
 		cache[path] = result
 		return result

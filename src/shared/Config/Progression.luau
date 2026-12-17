@@ -13,10 +13,10 @@ end
 Progression.starter = {
 	gems = 3000,
 	gold = 500,
-	units = { "asta", "noelle", "naruto", "sasuke" },
+	units = { "kael", "lira", "ryo", "brasa" },
 	pet = "fox_1",
-	-- Noelle inicial já despertada para a demonstração visual (seção 12). Valor de desenvolvimento.
-	awakened = { noelle = true },
+	-- Lira inicial já despertada para a demonstração visual (seção 12). Valor de desenvolvimento.
+	awakened = { lira = true },
 	level = 10,
 }
 
