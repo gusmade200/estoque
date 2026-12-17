@@ -90,6 +90,9 @@ local function walk(inst, px, py, pw, ph, depth, clip)
 		op.alignY = inst.TextYAlignment.Name
 		op.textStroke = inst.TextStrokeTransparency < 1
 		op.wrap = inst.TextWrapped
+		op.scaled = inst.TextScaled
+		local lim = inst:FindFirstChildOfClass("UITextSizeConstraint")
+		op.maxSize = lim and lim.MaxTextSize or nil
 		op.bold = inst.FontFace.Weight.Name ~= "Regular"
 	end
 	if inst:IsA("ImageLabel") or inst:IsA("ImageButton") then

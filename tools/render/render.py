@@ -127,6 +127,11 @@ def draw_op(canvas: Image.Image, op):
                 layer.alpha_composite(im, (px, py)) if px >= 0 and py >= 0 else layer.paste(im, (px, py), im)
     text = op.get("text")
     if text:
+        if op.get("scaled"):
+            size = int(min(op.get("maxSize") or 100, h * 0.8))
+            while size > 6 and font(size, op.get("bold", True)).getlength(text) > w:
+                size -= 1
+            op = dict(op, textSize=size)
         f = font(op["textSize"], op.get("bold", True))
         lines = wrap_lines(text, f, w) if op.get("wrap") else [text]
         lh = int(op["textSize"] * 1.25)
