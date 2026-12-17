@@ -3,6 +3,7 @@
 -- Sempre marca o atributo "Sprite" no ImageLabel (usado também pelo renderizador headless).
 local SpriteData = require(script.Parent.SpriteData)
 local AssetIds = require(script.Parent.AssetIds)
+local SpriteSheets = require(script.Parent.SpriteSheets)
 
 local Sprites = {}
 
@@ -45,7 +46,50 @@ function Sprites.has(key: string): boolean
 	return (AssetIds :: any)[key] ~= nil or (SpriteData :: any)[key] ~= nil
 end
 
+-- Folha de animação (personagens): metadados ou nil.
+function Sprites.sheet(key: string): any
+	return (SpriteSheets :: any)[key]
+end
+
+-- Pés do sprite (no quadro): folhas trazem o pivô; demais sprites usam o meio da base.
+function Sprites.pivot(key: string): (number, number)
+	local sh = (SpriteSheets :: any)[key]
+	if sh then
+		return sh.pivot[1], sh.pivot[2]
+	end
+	local w, h = Sprites.size(key)
+	return w / 2, h
+end
+
+-- Recorte {x, y, w, h} do rosto ("face") ou do busto ("bust") no quadro 0, se houver.
+function Sprites.crop(key: string, kind: string): { number }?
+	local sh = (SpriteSheets :: any)[key]
+	return sh and sh[kind] or nil
+end
+
+-- Mostra o quadro i (base 0) de uma folha; flip espelha na horizontal.
+function Sprites.frame(label: any, key: string, i: number, flip: boolean?)
+	local sh = (SpriteSheets :: any)[key]
+	if not sh then
+		return
+	end
+	local x = (i % sh.cols) * sh.w
+	local y = (i // sh.cols) * sh.h
+	if flip then
+		label.ImageRectOffset = Vector2.new(x + sh.w, y)
+		label.ImageRectSize = Vector2.new(-sh.w, sh.h)
+	else
+		label.ImageRectOffset = Vector2.new(x, y)
+		label.ImageRectSize = Vector2.new(sh.w, sh.h)
+	end
+end
+
+-- Tamanho de um quadro (folhas) ou da imagem inteira.
 function Sprites.size(key: string): (number, number)
+	local sh = (SpriteSheets :: any)[key]
+	if sh then
+		return sh.w, sh.h
+	end
 	local cached = sizes[key]
 	if cached then
 		return cached[1], cached[2]
@@ -125,6 +169,9 @@ end
 function Sprites.apply(label: any, key: string)
 	label:SetAttribute("Sprite", key)
 	label.ResampleMode = Enum.ResamplerMode.Pixelated
+	if (SpriteSheets :: any)[key] then
+		Sprites.frame(label, key, 0) -- folhas mostram o 1º quadro de espera
+	end
 	if not Sprites.runtime then
 		return
 	end

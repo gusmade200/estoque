@@ -70,29 +70,79 @@ def collect() -> dict[str, Image.Image]:
     return sprites
 
 
+CHUNK = 180_000  # bytes por ModuleScript (scripts gigantes pesam no Studio)
+
+
+def write_sheets(dst_dir: Path):
+    import json
+    src = ROOT / "assets" / "final" / "sheets.json"
+    meta = json.loads(src.read_text(encoding="utf-8")) if src.exists() else {}
+    lines = [
+        "--!strict",
+        "-- GERADO por tools/art/build_assets.py a partir de assets/final/sheets.json. Não editar à mão.",
+        "-- Folhas de animação dos personagens: quadro w×h, cols colunas; idle/power = índices (base 0);",
+        "-- pivot = pés no quadro; face/bust = recortes {x, y, w, h} para retratos.",
+        "return {",
+    ]
+    def arr(v):
+        return "{ " + ", ".join(str(x) for x in v) + " }"
+    for key, m in meta.items():
+        lines.append(
+            f'\t["{key}"] = {{ w = {m["w"]}, h = {m["h"]}, cols = {m["cols"]}, pivot = {arr(m["pivot"])}, '
+            f'face = {arr(m["face"])}, bust = {arr(m["bust"])}, idle = {arr(m["idle"])}, power = {arr(m["power"])}, '
+            f'idleMs = {m["idleMs"]}, powerMs = {m["powerMs"]} }},'
+        )
+    lines.append("}")
+    (dst_dir / "SpriteSheets.luau").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return len(meta)
+
+
 def main():
     sprites = collect()
     out_dir = ROOT / "assets" / "sprites"
     out_dir.mkdir(parents=True, exist_ok=True)
-    lines = [
-        "--!strict",
-        "-- GERADO por tools/art/build_assets.py. Não editar à mão.",
-        "-- Pixels embutidos (paleta + RLE em base64) dos sprites e ícones. Quando houver asset enviado ao",
-        "-- Roblox, Assets/AssetIds tem prioridade e estes dados viram apenas reserva.",
-        "return {",
-    ]
+    assets_dir = ROOT / "src" / "client" / "Assets"
+    data_dir = assets_dir / "SpriteData"
+    old = assets_dir / "SpriteData.luau"
+    if old.exists():
+        old.unlink()
+    if data_dir.exists():
+        for f in data_dir.glob("*.luau"):
+            f.unlink()
+    data_dir.mkdir(parents=True, exist_ok=True)
+    head = ["--!strict", "-- GERADO por tools/art/build_assets.py. Não editar à mão.", "return {"]
+    parts: list[list[str]] = [[]]
+    size = 0
     total = 0
     for key, im in sprites.items():
         if not (ROOT / "assets" / "final" / f"{key}.png").exists():
             im.save(out_dir / f"{key}.png")
         data = encode(im)
         total += len(data)
-        lines.append(f'\t["{key}"] = "{data}",')
-    lines.append("}")
-    dst = ROOT / "src" / "client" / "Assets" / "SpriteData.luau"
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    dst.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"{len(sprites)} sprites, {total / 1024:.0f} KiB em base64")
+        line = f'\t["{key}"] = "{data}",'
+        if size + len(line) > CHUNK and parts[-1]:
+            parts.append([])
+            size = 0
+        parts[-1].append(line)
+        size += len(line)
+    for i, body in enumerate(parts, 1):
+        (data_dir / f"Part{i}.luau").write_text("\n".join(head + body + ["}"]) + "\n", encoding="utf-8")
+    init = [
+        "--!strict",
+        "-- GERADO por tools/art/build_assets.py. Não editar à mão.",
+        "-- Pixels embutidos (paleta + RLE em base64) dos sprites, divididos em partes. Quando houver asset",
+        "-- enviado ao Roblox, Assets/AssetIds tem prioridade e estes dados viram apenas reserva.",
+        "local all: { [string]: string } = {}",
+        f"for i = 1, {len(parts)} do",
+        "\tfor k, v in require((script :: any)[\"Part\" .. i]) do",
+        "\t\tall[k] = v",
+        "\tend",
+        "end",
+        "return all",
+    ]
+    (data_dir / "init.luau").write_text("\n".join(init) + "\n", encoding="utf-8")
+    n = write_sheets(assets_dir)
+    print(f"{len(sprites)} sprites, {total / 1024:.0f} KiB em base64, {len(parts)} partes; {n} folhas animadas")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,2666 @@
+{
+ "alphonse": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   49.1,
+   91.4
+  ],
+  "face": [
+   26,
+   11,
+   33,
+   33
+  ],
+  "bust": [
+   21,
+   10,
+   42,
+   49
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/alma_de_armadura_base.png"
+ },
+ "alphonse_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   42.8,
+   88.1
+  ],
+  "face": [
+   21,
+   8,
+   33,
+   33
+  ],
+  "bust": [
+   17,
+   7,
+   42,
+   49
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/alma_de_armadura_awakened.png"
+ },
+ "aqua": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   41.0,
+   90.8
+  ],
+  "face": [
+   16,
+   13,
+   32,
+   32
+  ],
+  "bust": [
+   12,
+   12,
+   40,
+   47
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/deusa_das_aguas_base.png"
+ },
+ "aqua_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   40.7,
+   87.9
+  ],
+  "face": [
+   18,
+   11,
+   31,
+   31
+  ],
+  "bust": [
+   13,
+   10,
+   40,
+   47
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/deusa_das_aguas_awakened.png"
+ },
+ "artoria": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   40.0,
+   91.5
+  ],
+  "face": [
+   25,
+   24,
+   28,
+   28
+  ],
+  "bust": [
+   22,
+   23,
+   35,
+   41
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/rei_dos_cavaleiros_base.png"
+ },
+ "artoria_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   34.4,
+   90.9
+  ],
+  "face": [
+   19,
+   9,
+   34,
+   34
+  ],
+  "bust": [
+   15,
+   8,
+   42,
+   50
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/rei_dos_cavaleiros_awakened.png"
+ },
+ "asta": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   38.0,
+   91.0
+  ],
+  "face": [
+   17,
+   29,
+   25,
+   25
+  ],
+  "bust": [
+   12,
+   28,
+   34,
+   40
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/mago_sem_magia_base.png"
+ },
+ "asta_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   44.7,
+   89.9
+  ],
+  "face": [
+   20,
+   18,
+   29,
+   29
+  ],
+  "bust": [
+   16,
+   17,
+   37,
+   44
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/mago_sem_magia_awakened.png"
+ },
+ "bakugo": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   39.1,
+   91.0
+  ],
+  "face": [
+   25,
+   7,
+   34,
+   34
+  ],
+  "bust": [
+   20,
+   6,
+   43,
+   51
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/detonador_explosivo_base.png"
+ },
+ "bakugo_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   43.3,
+   90.8
+  ],
+  "face": [
+   26,
+   11,
+   33,
+   33
+  ],
+  "bust": [
+   21,
+   10,
+   42,
+   49
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/detonador_explosivo_awakened.png"
+ },
+ "cu_chulainn": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   38.6,
+   91.3
+  ],
+  "face": [
+   26,
+   31,
+   25,
+   25
+  ],
+  "bust": [
+   22,
+   30,
+   34,
+   40
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/lanceiro_azul_base.png"
+ },
+ "cu_chulainn_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   36.9,
+   91.5
+  ],
+  "face": [
+   23,
+   29,
+   26,
+   26
+  ],
+  "bust": [
+   19,
+   28,
+   34,
+   40
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/lanceiro_azul_awakened.png"
+ },
+ "deku": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   35.6,
+   91.3
+  ],
+  "face": [
+   21,
+   5,
+   36,
+   36
+  ],
+  "bust": [
+   17,
+   4,
+   45,
+   53
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/herdeiro_esmeralda_base.png"
+ },
+ "deku_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   34.6,
+   91.2
+  ],
+  "face": [
+   18,
+   7,
+   35,
+   35
+  ],
+  "bust": [
+   13,
+   6,
+   44,
+   52
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/herdeiro_esmeralda_awakened.png"
+ },
+ "edward": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   43.4,
+   89.5
+  ],
+  "face": [
+   32,
+   20,
+   28,
+   28
+  ],
+  "bust": [
+   28,
+   19,
+   36,
+   42
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/alquimista_de_aco_base.png"
+ },
+ "edward_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   44.8,
+   91.1
+  ],
+  "face": [
+   35,
+   20,
+   29,
+   29
+  ],
+  "bust": [
+   31,
+   19,
+   37,
+   44
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/alquimista_de_aco_awakened.png"
+ },
+ "gaara": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   34.1,
+   90.8
+  ],
+  "face": [
+   18,
+   7,
+   34,
+   34
+  ],
+  "bust": [
+   14,
+   6,
+   43,
+   51
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/guardiao_das_areias_base.png"
+ },
+ "gaara_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   45.8,
+   90.9
+  ],
+  "face": [
+   30,
+   8,
+   34,
+   34
+  ],
+  "bust": [
+   26,
+   7,
+   43,
+   51
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/guardiao_das_areias_awakened.png"
+ },
+ "garou": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   37.5,
+   91.6
+  ],
+  "face": [
+   18,
+   11,
+   33,
+   33
+  ],
+  "bust": [
+   14,
+   10,
+   42,
+   49
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/cacador_de_herois_base.png"
+ },
+ "garou_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   37.5,
+   91.6
+  ],
+  "face": [
+   16,
+   5,
+   36,
+   36
+  ],
+  "bust": [
+   11,
+   4,
+   45,
+   53
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/cacador_de_herois_awakened.png"
+ },
+ "goku": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   33.5,
+   91.6
+  ],
+  "face": [
+   20,
+   7,
+   35,
+   35
+  ],
+  "bust": [
+   16,
+   6,
+   44,
+   52
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/guerreiro_saiyajin_base.png"
+ },
+ "goku_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   33.2,
+   91.4
+  ],
+  "face": [
+   15,
+   12,
+   33,
+   33
+  ],
+  "bust": [
+   11,
+   11,
+   41,
+   48
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/guerreiro_saiyajin_awakened.png"
+ },
+ "gon": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   40.2,
+   91.2
+  ],
+  "face": [
+   20,
+   6,
+   35,
+   35
+  ],
+  "bust": [
+   16,
+   5,
+   44,
+   52
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/promessa_selvagem_base.png"
+ },
+ "gon_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   34.3,
+   91.6
+  ],
+  "face": [
+   10,
+   4,
+   36,
+   36
+  ],
+  "bust": [
+   5,
+   3,
+   45,
+   53
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/promessa_selvagem_awakened.png"
+ },
+ "ichigo": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   42.7,
+   90.5
+  ],
+  "face": [
+   21,
+   32,
+   24,
+   24
+  ],
+  "bust": [
+   16,
+   31,
+   34,
+   40
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/ceifador_substituto_base.png"
+ },
+ "ichigo_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   38.8,
+   91.1
+  ],
+  "face": [
+   27,
+   27,
+   26,
+   26
+  ],
+  "bust": [
+   23,
+   26,
+   34,
+   40
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/ceifador_substituto_awakened.png"
+ },
+ "igris": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   46.4,
+   90.8
+  ],
+  "face": [
+   17,
+   23,
+   28,
+   28
+  ],
+  "bust": [
+   13,
+   22,
+   36,
+   42
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/cavaleiro_do_trono_vazio_base.png"
+ },
+ "igris_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   42.0,
+   91.3
+  ],
+  "face": [
+   17,
+   25,
+   27,
+   27
+  ],
+  "bust": [
+   14,
+   24,
+   34,
+   40
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/cavaleiro_do_trono_vazio_awakened.png"
+ },
+ "itachi": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   33.5,
+   91.0
+  ],
+  "face": [
+   17,
+   9,
+   34,
+   34
+  ],
+  "bust": [
+   13,
+   8,
+   42,
+   50
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/corvo_carmesim_base.png"
+ },
+ "itachi_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   44.7,
+   91.2
+  ],
+  "face": [
+   19,
+   13,
+   32,
+   32
+  ],
+  "bust": [
+   15,
+   12,
+   41,
+   48
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/corvo_carmesim_awakened.png"
+ },
+ "jinwoo": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   34.5,
+   90.3
+  ],
+  "face": [
+   21,
+   17,
+   30,
+   30
+  ],
+  "bust": [
+   17,
+   16,
+   38,
+   45
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/soberano_das_sombras_base.png"
+ },
+ "jinwoo_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   40.6,
+   90.7
+  ],
+  "face": [
+   25,
+   14,
+   32,
+   32
+  ],
+  "bust": [
+   21,
+   13,
+   40,
+   47
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/soberano_das_sombras_awakened.png"
+ },
+ "kazuma": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   39.3,
+   91.3
+  ],
+  "face": [
+   26,
+   27,
+   26,
+   26
+  ],
+  "bust": [
+   22,
+   26,
+   34,
+   40
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/aventureiro_da_sorte_base.png"
+ },
+ "kazuma_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   34.1,
+   91.6
+  ],
+  "face": [
+   17,
+   18,
+   30,
+   30
+  ],
+  "bust": [
+   13,
+   17,
+   38,
+   45
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/aventureiro_da_sorte_awakened.png"
+ },
+ "killua": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   32.9,
+   91.2
+  ],
+  "face": [
+   18,
+   6,
+   35,
+   35
+  ],
+  "bust": [
+   13,
+   5,
+   44,
+   52
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/herdeiro_do_trovao_base.png"
+ },
+ "killua_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   40.8,
+   91.5
+  ],
+  "face": [
+   28,
+   23,
+   28,
+   28
+  ],
+  "bust": [
+   24,
+   22,
+   36,
+   42
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/herdeiro_do_trovao_awakened.png"
+ },
+ "kurapika": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   35.1,
+   91.4
+  ],
+  "face": [
+   18,
+   17,
+   31,
+   31
+  ],
+  "bust": [
+   14,
+   16,
+   38,
+   45
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/guardiao_das_correntes_base.png"
+ },
+ "kurapika_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   37.6,
+   91.3
+  ],
+  "face": [
+   20,
+   5,
+   36,
+   36
+  ],
+  "bust": [
+   16,
+   4,
+   45,
+   53
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/guardiao_das_correntes_awakened.png"
+ },
+ "luffy": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   36.0,
+   91.6
+  ],
+  "face": [
+   22,
+   16,
+   31,
+   31
+  ],
+  "bust": [
+   18,
+   15,
+   39,
+   46
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/capitao_do_chapeu_de_palha_base.png"
+ },
+ "luffy_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   38.4,
+   91.4
+  ],
+  "face": [
+   23,
+   15,
+   31,
+   31
+  ],
+  "bust": [
+   18,
+   14,
+   40,
+   47
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/capitao_do_chapeu_de_palha_awakened.png"
+ },
+ "naofumi": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   45.8,
+   90.8
+  ],
+  "face": [
+   33,
+   10,
+   34,
+   34
+  ],
+  "bust": [
+   29,
+   9,
+   42,
+   50
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/guardiao_do_escudo_base.png"
+ },
+ "naofumi_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   42.7,
+   90.7
+  ],
+  "face": [
+   29,
+   19,
+   30,
+   30
+  ],
+  "bust": [
+   26,
+   18,
+   37,
+   44
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/guardiao_do_escudo_awakened.png"
+ },
+ "naruto": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   39.1,
+   91.0
+  ],
+  "face": [
+   28,
+   27,
+   26,
+   26
+  ],
+  "bust": [
+   24,
+   26,
+   34,
+   40
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/crianca_da_profecia_base.png"
+ },
+ "naruto_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   39.3,
+   91.5
+  ],
+  "face": [
+   26,
+   20,
+   29,
+   29
+  ],
+  "bust": [
+   22,
+   19,
+   37,
+   44
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/crianca_da_profecia_awakened.png"
+ },
+ "natsu": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   38.1,
+   91.4
+  ],
+  "face": [
+   25,
+   11,
+   33,
+   33
+  ],
+  "bust": [
+   20,
+   10,
+   42,
+   49
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/matador_de_dragoes_de_fogo_base.png"
+ },
+ "natsu_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   35.7,
+   91.5
+  ],
+  "face": [
+   22,
+   22,
+   28,
+   28
+  ],
+  "bust": [
+   18,
+   21,
+   36,
+   42
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/matador_de_dragoes_de_fogo_awakened.png"
+ },
+ "noelle": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   40.5,
+   91.1
+  ],
+  "face": [
+   24,
+   24,
+   28,
+   28
+  ],
+  "bust": [
+   21,
+   23,
+   35,
+   41
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/valquiria_das_mares_base.png"
+ },
+ "noelle_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   38.9,
+   91.5
+  ],
+  "face": [
+   21,
+   25,
+   27,
+   27
+  ],
+  "bust": [
+   18,
+   24,
+   34,
+   40
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/valquiria_das_mares_awakened.png"
+ },
+ "raphtalia": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   36.6,
+   91.0
+  ],
+  "face": [
+   21,
+   17,
+   30,
+   30
+  ],
+  "bust": [
+   17,
+   16,
+   38,
+   45
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/lamina_do_escudo_base.png"
+ },
+ "raphtalia_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   41.4,
+   91.2
+  ],
+  "face": [
+   26,
+   13,
+   32,
+   32
+  ],
+  "bust": [
+   21,
+   12,
+   41,
+   48
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/lamina_do_escudo_awakened.png"
+ },
+ "rock_lee": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   35.9,
+   91.5
+  ],
+  "face": [
+   23,
+   23,
+   28,
+   28
+  ],
+  "bust": [
+   19,
+   22,
+   36,
+   42
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/fera_da_folha_base.png"
+ },
+ "rock_lee_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   41.4,
+   83.7
+  ],
+  "face": [
+   24,
+   10,
+   31,
+   31
+  ],
+  "bust": [
+   20,
+   9,
+   38,
+   45
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/fera_da_folha_awakened.png"
+ },
+ "rukia": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   35.1,
+   91.5
+  ],
+  "face": [
+   23,
+   31,
+   25,
+   25
+  ],
+  "bust": [
+   19,
+   30,
+   34,
+   40
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/espadachim_da_geada_base.png"
+ },
+ "rukia_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   38.9,
+   91.6
+  ],
+  "face": [
+   23,
+   16,
+   31,
+   31
+  ],
+  "bust": [
+   19,
+   15,
+   39,
+   46
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/espadachim_da_geada_awakened.png"
+ },
+ "saitama": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   43.4,
+   91.6
+  ],
+  "face": [
+   29,
+   18,
+   30,
+   30
+  ],
+  "bust": [
+   25,
+   17,
+   38,
+   45
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/heroi_de_um_golpe_base.png"
+ },
+ "saitama_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   45.2,
+   91.6
+  ],
+  "face": [
+   32,
+   22,
+   28,
+   28
+  ],
+  "bust": [
+   28,
+   21,
+   36,
+   42
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/heroi_de_um_golpe_awakened.png"
+ },
+ "sasuke": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   36.3,
+   90.9
+  ],
+  "face": [
+   25,
+   19,
+   29,
+   29
+  ],
+  "bust": [
+   21,
+   18,
+   37,
+   44
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/herdeiro_do_relampago_base.png"
+ },
+ "sasuke_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   38.4,
+   91.4
+  ],
+  "face": [
+   32,
+   13,
+   32,
+   32
+  ],
+  "bust": [
+   27,
+   12,
+   41,
+   48
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "187c5463-Anime_Bonds_Sprites_Parte_1/spritesheets/herdeiro_do_relampago_awakened.png"
+ },
+ "shanks": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   41.0,
+   91.1
+  ],
+  "face": [
+   27,
+   23,
+   28,
+   28
+  ],
+  "bust": [
+   23,
+   22,
+   36,
+   42
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/imperador_ruivo_base.png"
+ },
+ "shanks_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   40.6,
+   91.0
+  ],
+  "face": [
+   33,
+   26,
+   27,
+   27
+  ],
+  "bust": [
+   30,
+   25,
+   34,
+   40
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/imperador_ruivo_awakened.png"
+ },
+ "shinobu": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   31.1,
+   90.6
+  ],
+  "face": [
+   12,
+   13,
+   32,
+   32
+  ],
+  "bust": [
+   8,
+   12,
+   40,
+   47
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/dancarina_da_borboleta_base.png"
+ },
+ "shinobu_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   29.2,
+   91.0
+  ],
+  "face": [
+   12,
+   15,
+   31,
+   31
+  ],
+  "bust": [
+   8,
+   14,
+   39,
+   46
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/dancarina_da_borboleta_awakened.png"
+ },
+ "temari": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   38.6,
+   91.5
+  ],
+  "face": [
+   19,
+   21,
+   29,
+   29
+  ],
+  "bust": [
+   15,
+   20,
+   37,
+   43
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/senhora_dos_ventos_base.png"
+ },
+ "temari_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   46.0,
+   91.2
+  ],
+  "face": [
+   33,
+   8,
+   34,
+   34
+  ],
+  "bust": [
+   29,
+   7,
+   43,
+   51
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/senhora_dos_ventos_awakened.png"
+ },
+ "tengen": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   37.0,
+   91.2
+  ],
+  "face": [
+   22,
+   23,
+   28,
+   28
+  ],
+  "bust": [
+   19,
+   22,
+   35,
+   41
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/pilar_do_som_base.png"
+ },
+ "tengen_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   40.1,
+   90.7
+  ],
+  "face": [
+   26,
+   23,
+   28,
+   28
+  ],
+  "bust": [
+   22,
+   22,
+   35,
+   41
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "17f4b7d4-Anime_Bonds_Sprites_Parte_3/spritesheets/pilar_do_som_awakened.png"
+ },
+ "usopp": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   37.6,
+   91.4
+  ],
+  "face": [
+   23,
+   21,
+   29,
+   29
+  ],
+  "bust": [
+   19,
+   20,
+   37,
+   43
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/atirador_dos_mares_base.png"
+ },
+ "usopp_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   42.1,
+   91.7
+  ],
+  "face": [
+   27,
+   27,
+   26,
+   26
+  ],
+  "bust": [
+   23,
+   26,
+   34,
+   40
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/atirador_dos_mares_awakened.png"
+ },
+ "vegeta": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   27.9,
+   91.2
+  ],
+  "face": [
+   6,
+   11,
+   33,
+   33
+  ],
+  "bust": [
+   2,
+   10,
+   42,
+   49
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/principe_saiyajin_base.png"
+ },
+ "vegeta_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   31.0,
+   91.4
+  ],
+  "face": [
+   11,
+   13,
+   32,
+   32
+  ],
+  "bust": [
+   7,
+   12,
+   41,
+   48
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/principe_saiyajin_awakened.png"
+ },
+ "wendy": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   44.5,
+   91.6
+  ],
+  "face": [
+   27,
+   13,
+   32,
+   32
+  ],
+  "bust": [
+   22,
+   12,
+   41,
+   48
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/curandeira_celeste_base.png"
+ },
+ "wendy_awakened": {
+  "w": 96,
+  "h": 96,
+  "cols": 4,
+  "frames": 8,
+  "pivot": [
+   43.6,
+   91.4
+  ],
+  "face": [
+   28,
+   19,
+   30,
+   30
+  ],
+  "bust": [
+   24,
+   18,
+   37,
+   44
+  ],
+  "idle": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "power": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "idleMs": 180,
+  "powerMs": 120,
+  "source": "a1661bbb-Anime_Bonds_Sprites_Parte_2/spritesheets/curandeira_celeste_awakened.png"
+ }
+}

@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
 local Workspace = game:GetService("Workspace")
+local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Profile = require(Shared.Rules.Profile)
@@ -16,6 +17,7 @@ local Client = script.Parent
 local Kit = require(Client.UI.Kit)
 local HUD = require(Client.UI.HUD)
 local Screens = require(Client.UI.Screens)
+local Animator = require(Client.UI.Animator)
 
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Request = Remotes:WaitForChild("Request") :: RemoteFunction
@@ -356,6 +358,7 @@ render = function()
 	local root = Kit.frame(gui, { 0, 0, 1920, 1080 }, nil, 1, "Root")
 	root.Position = UDim2.fromOffset(Kit.offsetX, Kit.offsetY)
 	local refs = HUD.build(root, buildVm())
+	Animator.bind(refs.units)
 
 	refs.nav.jogar.Activated:Connect(function()
 		state.overlay = state.battle and nil or "modes"
@@ -436,6 +439,7 @@ Push.OnClientEvent:Connect(function(kind: string, data: any)
 		renderSoon()
 	elseif kind == "battle_events" and state.battle and data.battleId == state.battle.id then
 		state.battle.snapshot = data.state
+		Animator.onEvents(data.events, os.clock())
 		renderSoon()
 	elseif kind == "battle_wave" and state.battle and data.battleId == state.battle.id then
 		state.battle.wave = data.wave
@@ -478,4 +482,9 @@ task.spawn(function()
 		state.speed3 = data.speed3 == true
 		renderSoon()
 	end
+end)
+
+-- animação dos sprites (espera em loop; poder quando a unidade age)
+RunService.RenderStepped:Connect(function()
+	Animator.step(os.clock())
 end)

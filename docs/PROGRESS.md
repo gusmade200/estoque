@@ -15,14 +15,18 @@
 - Testes: `lune run tests/run` → 52 passando.
 
 ## Arte dos personagens
-- Fornecida pelo usuário. Coloque os arquivos em `assets/incoming/` (lista de nomes no LEIA-ME.txt)
-  e rode `python3 tools/art/import_art.py` e `python3 tools/art/build_assets.py`.
-- Sem arquivo, a unidade aparece como silhueta neutra na cor do elemento.
+- Fornecida pelo usuário: 36 personagens × (base + despertada), folhas 384×192 com 8 quadros 96×96
+  (0–3 espera, 4–7 poder). Importar: `python3 tools/art/import_pack.py <pastas dos ZIPs extraídos>`
+  e `python3 tools/art/build_assets.py`. Metadados (pivô dos pés, recorte de rosto/busto) em
+  `assets/final/sheets.json` → `Assets/SpriteSheets.luau`.
+- `UI/Animator` toca a espera em loop e o poder quando o servidor manda um evento "action" da unidade.
+- Pixels embutidos em `Assets/SpriteData/Part*.luau` (~180 KB cada) até existir upload com IDs reais.
+- Arquivos soltos (PNG por personagem) ainda funcionam via `tools/art/import_art.py`.
 - Inimigos (10), chefes (5, um por elemento), pet, cenários (8) e ícones: provisórios por código até chegar a
   arte do usuário. Lista e prompts em `docs/PEDIDOS_DE_ARTE.md`; o importador aceita o nome da chave.
 
 ## Próximo passo
-1. Importar os sprites do usuário assim que chegarem; ajustar o recorte do rosto dos cartões.
+1. Importar a arte de monstros, chefes, ícones e cenários (docs/PEDIDOS_DE_ARTE.md) quando chegar.
 2. Animações de ataque/dano (avanço, números flutuantes) no cliente.
 3. Balanceamento: dupla Garou + Saitama domina até cenário elemental desfavorável (teste de registro).
 4. Marcos B–I do prompt (despertar, pets, loja com IDs reais, etc.).

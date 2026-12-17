@@ -21,6 +21,7 @@ HUD.enemyFeet = { [1] = { 1240, 700 }, [2] = { 1320, 805 }, [3] = { 1490, 680 },
 HUD.bossFeet = { 1430, 815 }
 HUD.petFeet = { 860, 805 }
 HUD.spriteScale = 3
+HUD.sheetScale = 3
 
 local NAV = {
 	{ id = "jogar", label = "JOGAR", icon = "icon_jogar" },
@@ -35,6 +36,13 @@ HUD.nav = NAV
 
 -- Recorte do rosto usado como retrato provisório até existir o retrato 256×256.
 HUD.faceCrop = { 30, 10, 40, 40 }
+HUD.bustCrop = { 24, 4, 51, 60 }
+
+-- Recorte do rosto/busto: o da folha do personagem, se existir; senão o genérico.
+local function cropOf(key: string, kind: string): { number }
+	return Sprites.crop(key, kind) or (kind == "face" and HUD.faceCrop or HUD.bustCrop)
+end
+HUD.cropOf = cropOf
 
 local function fmt(n: number): string
 	if n >= 1e6 then
@@ -139,9 +147,15 @@ local function buildUnit(arena: Instance, u: any, refs: any)
 	if u.boss then
 		feet = HUD.bossFeet
 	end
-	local holder = Kit.frame(arena, { feet[1] - w * sc / 2, feet[2] - h * sc, w * sc, h * sc }, nil, 1, "Unit_" .. u.uid)
+	-- personagens com folha própria têm quadro menor e mais detalhado: escala maior
+	if Sprites.sheet(key) then
+		sc = HUD.sheetScale
+	end
+	local pvx, pvy = Sprites.pivot(key)
+	local holder = Kit.frame(arena, { feet[1] - pvx * sc, feet[2] - pvy * sc, w * sc, h * sc }, nil, 1, "Unit_" .. u.uid)
 	local img = Kit.icon(holder, { 0, 0, w * sc, h * sc }, key)
 	img.Name = "Sprite"
+	img:SetAttribute("SheetKey", Sprites.sheet(key) and key or nil)
 	if u.side == "enemy" then
 		-- inimigos olham para a esquerda: ImageRectSize negativo espelha na horizontal
 		img.ImageRectOffset = Vector2.new(w, 0)
@@ -241,7 +255,8 @@ local function buildTurnOrder(root: Instance, vm: any, refs: any)
 				name = "Ordem" .. i,
 			})
 			if u.side == "hero" then
-				Kit.crop(box, { 2, 2, 52, 52 }, spriteKey(u), HUD.faceCrop)
+				local fk = spriteKey(u)
+				Kit.crop(box, { 2, 2, 52, 52 }, fk, cropOf(fk, "face"))
 			else
 				Kit.icon(box, { 4, 4, 48, 48 }, spriteKey(u))
 			end
@@ -265,7 +280,8 @@ local function buildBonds(root: Instance, vm: any, refs: any)
 		Kit.skin(chip, "ui_card_r5", nil, 2)
 		for i, uid in bond.unitIds do
 			local box = Kit.frame(chip, { 6 + (i - 1) * 40, 6, 34, 32 }, T.inset, 0, "Rosto")
-			Kit.crop(box, { 0, 0, 36, 36 }, uid, HUD.faceCrop)
+			local fk = Sprites.has(uid) and uid or "sil_" .. tostring(Units.get(uid) and Units.get(uid).element or "agua")
+			Kit.crop(box, { 0, 0, 32, 32 }, fk, cropOf(fk, "face"))
 		end
 		Kit.text(chip, { 90, 0, 296, 44 }, Kit.upper(bond.name), { size = 12 })
 		refs.bondChips[id] = chip
@@ -287,7 +303,8 @@ local function buildCard(root: Instance, u: any, x: number, selected: boolean, r
 	local einfo = (Elements.info :: any)[u.element]
 	local pf = Kit.frame(card, { 14, 14, 132, 156 }, einfo and Kit.rgb(einfo.color):Lerp(T.inset, 0.7) or T.inset, 0, "Retrato")
 	Kit.stroke(pf, T.outline, 3)
-	Kit.crop(pf, { 0, 0, 136, 160 }, spriteKey(u), { 24, 4, 51, 60 })
+	local pk = spriteKey(u)
+	Kit.crop(pf, { 0, 0, 132, 156 }, pk, cropOf(pk, "bust"))
 	Kit.icon(card, { 14, 14, 30, 30 }, "el_" .. u.element)
 	if (u.enhancement or 0) > 0 then
 		local plus = Kit.panel(card, { 94, 132, 50, 32 }, { color = T.blue, stroke = T.outline, thickness = 2, name = "Mais" })
