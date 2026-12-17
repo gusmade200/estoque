@@ -324,8 +324,35 @@ def colossus_ember() -> Image.Image:
     return base
 
 
+def recolor(im: Image.Image, tint, flip: bool = False) -> Image.Image:
+    """Placeholder: mesmo formato com outra cor (até chegar a arte final do usuário)."""
+    out = im.copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            if a == 0:
+                continue
+            lum = (r * 0.3 + g * 0.59 + b * 0.11) / 255
+            if lum < 0.12:
+                continue  # mantém o contorno
+            px[x, y] = (int(tint[0] * lum * 1.4) % 256 if tint[0] * lum * 1.4 < 256 else 255,
+                        min(255, int(tint[1] * lum * 1.4)), min(255, int(tint[2] * lum * 1.4)), a)
+    if flip:
+        out = out.transpose(Image.FLIP_LEFT_RIGHT)
+    return out
+
+
 def build_all():
+    gua = guardian_abyss()
     return {
+        "crab_reef": recolor(golem_rock(), (230, 110, 90), True),
+        "salamander_ash": recolor(slime_tide(), (240, 120, 50), True),
+        "boar_moss": recolor(imp_ember(), (130, 170, 80), True),
+        "sentinel_prism": recolor(shade_hollow(), (250, 230, 150), True),
+        "bat_umbral": recolor(wisp_dawn(), (150, 90, 200), True),
+        "seraph_dawn": recolor(gua, (255, 230, 160)),
+        "eclipse_herald": recolor(gua, (140, 80, 200)),
         "guardian_abyss": guardian_abyss(),
         "slime_tide": slime_tide(),
         "imp_ember": imp_ember(),

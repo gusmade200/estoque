@@ -18,7 +18,8 @@
 - Fornecida pelo usuário. Coloque os arquivos em `assets/incoming/` (lista de nomes no LEIA-ME.txt)
   e rode `python3 tools/art/import_art.py` e `python3 tools/art/build_assets.py`.
 - Sem arquivo, a unidade aparece como silhueta neutra na cor do elemento.
-- Inimigos, chefe, pet, cenário e ícones: provisórios por código (`tools/art/world.py`, `icons.py`).
+- Inimigos (10), chefes (5, um por elemento), pet, cenários (8) e ícones: provisórios por código até chegar a
+  arte do usuário. Lista e prompts em `docs/PEDIDOS_DE_ARTE.md`; o importador aceita o nome da chave.
 
 ## Próximo passo
 1. Importar os sprites do usuário assim que chegarem; ajustar o recorte do rosto dos cartões.

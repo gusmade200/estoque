@@ -335,7 +335,8 @@ function HUD.build(root: Instance, vm: any): any
 	local refs: any = { units = {}, cards = {} }
 	local bg = Kit.new("ImageLabel", { Name = "Cenario", BackgroundTransparency = 1, Parent = root })
 	Kit.place(bg, { 0, 0, 1920, 1080 })
-	Sprites.apply(bg, vm.background or "bg_temple")
+	local bgKey = vm.background or "bg_temple"
+	Sprites.apply(bg, Sprites.has(bgKey) and bgKey or "bg_temple") -- cenário sem arte ainda usa o templo
 	Kit.frame(root, { 0, 0, 1920, 260 }, Color3.fromRGB(10, 6, 24), 0.55, "SombraTopo")
 	Kit.frame(root, { 0, 760, 1920, 320 }, Color3.fromRGB(10, 6, 24), 0.35, "SombraBase")
 

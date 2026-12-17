@@ -46,3 +46,8 @@ Lista de arquivos esperados (ID  ->  personagem):
   tengen.png  ->  Tengen Uzui   (despertada: tengen_despertada.png)
   wendy.png  ->  Wendy Marvell   (despertada: wendy_despertada.png)
   natsu.png  ->  Natsu Dragneel   (despertada: natsu_despertada.png)
+
+----------------------------------------------------------------------
+OUTRAS IMAGENS (monstros, chefes, pet, ícones e cenários)
+O nome do arquivo é a chave, ex.: crab_reef.png, seraph_dawn.png, bg_reef.png, icon_gema.png.
+A lista completa, com um prompt curto para cada uma, está em docs/PEDIDOS_DE_ARTE.md.

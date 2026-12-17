@@ -64,7 +64,42 @@ SUFFIXES = {
 }
 
 
+# Arte que não é personagem (monstros, chefes, pet, ícones, cenários): nome do arquivo = chave.
+# tipo -> tamanho do quadro; "bg" é cenário (cobre 480x270, sem tirar fundo).
+COMMONS = ["slime_tide", "crab_reef", "imp_ember", "salamander_ash", "golem_rock", "boar_moss",
+           "wisp_dawn", "sentinel_prism", "shade_hollow", "bat_umbral"]
+BOSSES = ["guardian_abyss", "hydra_tide", "colossus_ember", "seraph_dawn", "eclipse_herald"]
+ICONS = ["icon_jogar", "icon_herois", "icon_mochila", "icon_pets", "icon_guilda", "icon_missoes", "icon_loja",
+         "icon_gema", "icon_ouro", "icon_star", "icon_lock", "icon_orb",
+         "el_agua", "el_fogo", "el_terra", "el_luz", "el_escuridao"]
+BACKGROUNDS = ["bg_temple", "bg_reef", "bg_forge", "bg_sanctuary", "bg_eclipse", "bg_infinite", "bg_raid", "bg_tower"]
+ART_SPECS: dict[str, tuple[str, int]] = {}
+ART_SPECS.update({k: ("sprite", 96) for k in COMMONS})
+ART_SPECS.update({k: ("sprite", 192) for k in BOSSES})
+ART_SPECS.update({"fox_1": ("sprite", 64), "fox_9": ("sprite", 64)})
+ART_SPECS.update({k: ("icon", 32) for k in ICONS})
+ART_SPECS.update({k: ("bg", 0) for k in BACKGROUNDS})
+BG_SIZE = (480, 270)
+
+
+def fit_background(img: Image.Image, colors: int) -> Image.Image:
+    """Cobre 480x270 (corta o excesso no centro) sem borrar, com paleta reduzida."""
+    img = img.convert("RGBA")
+    W, H = BG_SIZE
+    k = max(W / img.width, H / img.height)
+    cw, ch = round(W / k), round(H / k)
+    x0, y0 = (img.width - cw) // 2, (img.height - ch) // 2
+    img = img.crop((x0, y0, x0 + cw, y0 + ch))
+    small = block_mode(img, W, H) if img.width > W * 1.5 else img.resize((W, H), Image.NEAREST)
+    out = quantize(small, colors)
+    a = out.getchannel("A").point(lambda v: 255)
+    out.putalpha(a)
+    return out
+
+
 def resolve(stem: str, names: dict[str, str]) -> str | None:
+    if slug(stem) in ART_SPECS:
+        return slug(stem)
     s = slug(stem)
     suffix = ""
     for word, suf in SUFFIXES.items():
@@ -167,14 +202,18 @@ def main():
         if not key:
             skipped.append(f.name)
             continue
-        portrait = key.endswith("_portrait")
-        img = fit(remove_background(Image.open(f)), a.size, a.colors, portrait)
+        kind, size = ART_SPECS.get(key, ("hero", a.size))
+        if kind == "bg":
+            img = fit_background(Image.open(f), 64)
+        else:
+            portrait = key.endswith("_portrait") or kind == "icon"
+            img = fit(remove_background(Image.open(f)), size, a.colors if kind != "icon" else 24, portrait)
         out = FINAL / f"{key}.png"
         img.save(out)
         done[key] = os.path.relpath(out, ROOT)
         print(f"ok  {f.name:40s} -> {done[key]}")
     for s in skipped:
-        print(f"??  {s}: nome não corresponde a nenhuma unidade do catálogo")
+        print(f"??  {s}: nome não corresponde a nenhuma unidade nem a nenhuma chave de arte (docs/PEDIDOS_DE_ARTE.md)")
     update_manifest(done)
     print(f"{len(done)} importados, {len(skipped)} ignorados. Agora rode: python3 tools/art/build_assets.py")
 

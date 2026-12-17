@@ -39,16 +39,17 @@ Modes.info = {
 
 -- Inimigos comuns por elemento (todos os modos sorteiam daqui)
 Modes.commonByElement = {
-	agua = { "slime_tide" },
-	fogo = { "imp_ember" },
-	terra = { "golem_rock" },
-	luz = { "wisp_dawn" },
-	escuridao = { "shade_hollow" },
+	agua = { "slime_tide", "crab_reef" },
+	fogo = { "imp_ember", "salamander_ash" },
+	terra = { "golem_rock", "boar_moss" },
+	luz = { "wisp_dawn", "sentinel_prism" },
+	escuridao = { "shade_hollow", "bat_umbral" },
 }
-Modes.bosses = { "guardian_abyss", "hydra_tide", "colossus_ember" }
+-- um chefe por elemento (rodízio na Incursão, no Infinito e na Torre)
+Modes.bosses = { "guardian_abyss", "hydra_tide", "colossus_ember", "seraph_dawn", "eclipse_herald" }
 
 Modes.infinito = {
-	background = "bg_temple",
+	background = "bg_infinite",
 	baseLevel = 6,
 	levelPerWave = 2,
 	healBetweenWaves = 0.15, -- fração do HP máximo recuperada entre ondas
@@ -68,20 +69,32 @@ Modes.historia = {
 		{
 			name = "Ruínas do Templo",
 			background = "bg_temple",
-			pool = { "golem_rock", "imp_ember", "slime_tide" },
+			pool = { "golem_rock", "boar_moss", "slime_tide" },
 			boss = "guardian_abyss",
 		},
 		{
 			name = "Recife das Marés",
-			background = "bg_temple",
-			pool = { "slime_tide", "wisp_dawn", "golem_rock" },
+			background = "bg_reef",
+			pool = { "slime_tide", "crab_reef", "boar_moss" },
 			boss = "hydra_tide",
 		},
 		{
 			name = "Forja Vulcânica",
-			background = "bg_temple",
-			pool = { "imp_ember", "shade_hollow", "golem_rock" },
+			background = "bg_forge",
+			pool = { "imp_ember", "salamander_ash", "crab_reef" },
 			boss = "colossus_ember",
+		},
+		{
+			name = "Santuário da Aurora",
+			background = "bg_sanctuary",
+			pool = { "wisp_dawn", "sentinel_prism", "bat_umbral" },
+			boss = "seraph_dawn",
+		},
+		{
+			name = "Cidadela do Eclipse",
+			background = "bg_eclipse",
+			pool = { "shade_hollow", "bat_umbral", "sentinel_prism" },
+			boss = "eclipse_herald",
 		},
 	},
 	stagesPerChapter = 5, -- a 5ª fase de cada capítulo é o chefe
@@ -94,7 +107,7 @@ Modes.historia = {
 }
 
 Modes.incursao = {
-	background = "bg_temple",
+	background = "bg_raid",
 	attemptsPerDay = 3,
 	maxRounds = 10,
 	bossLevel = 20,
@@ -112,7 +125,7 @@ Modes.incursao = {
 }
 
 Modes.torre = {
-	background = "bg_temple",
+	background = "bg_tower",
 	maxFloor = 100,
 	baseLevel = 8,
 	levelPerFloor = 2,
