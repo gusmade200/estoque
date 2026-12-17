@@ -7,7 +7,7 @@ local Kit = {}
 
 Kit.scale = 1
 -- Tamanhos de texto da interface foram calibrados para fonte larga; Fredoka precisa de ~30% a mais.
-Kit.textScale = 1.3
+Kit.textScale = 1.15
 Kit.offsetX = 0
 Kit.offsetY = 0
 
@@ -56,9 +56,13 @@ Kit.theme = {
 	},
 }
 
--- Fonte arredondada (Fredoka One, embutida no Roblox). Negrito para títulos e números.
+-- Fontes nativas do Roblox: Luckiest Guy (títulos, botões e números, estilo de jogo) e
+-- Fredoka One (textos corridos menores, mais legível).
 Kit.font = Font.new("rbxasset://fonts/families/FredokaOne.json")
-Kit.fontBold = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+Kit.fontBold = Font.new("rbxasset://fonts/families/LuckiestGuy.json")
+
+-- Cada pixel das molduras (24×24, cantos de 8) vira PX pixels de referência na tela.
+Kit.PX = 3
 
 -- string.upper não converte letras acentuadas (UTF-8); esta versão converte as do português.
 local ACCENTS = { ["á"] = "Á", ["à"] = "À", ["â"] = "Â", ["ã"] = "Ã", ["é"] = "É", ["ê"] = "Ê", ["í"] = "Í",
@@ -116,25 +120,37 @@ local function place(inst: any, r: { number })
 end
 Kit.place = place
 
-function Kit.corner(inst: Instance, px: number?)
-	Kit.new("UICorner", { CornerRadius = UDim.new(0, Kit.S(px or 4)), Parent = inst })
-end
+-- Estilo pixel art: sem cantos arredondados, degradês ou brilhos genéricos. Estas funções ficam
+-- como no-op para o código antigo continuar funcionando; o acabamento vem das molduras (Kit.skin).
+function Kit.corner(_inst: Instance, _px: number?) end
 
 -- Degradê vertical (claro em cima, escuro embaixo) a partir de uma cor base.
-function Kit.gradient(inst: Instance, top: Color3, bottom: Color3, rotation: number?)
-	Kit.new("UIGradient", {
-		Color = ColorSequence.new(top, bottom),
-		Rotation = rotation or 90,
+function Kit.gradient(_inst: Instance, _top: Color3, _bottom: Color3, _rotation: number?) end
+function Kit.vgrad(_inst: Instance, _base: Color3, _light: number?, _dark: number?) end
+function Kit.pill(_inst: Instance) end
+
+-- Moldura 9-slice em pixel art ocupando todo o pai (atrás do conteúdo). tint multiplica a cor
+-- (molduras tingíveis como ui_btn). O fundo do pai fica transparente.
+function Kit.skin(inst: any, key: string, tint: Color3?, px: number?): ImageLabel
+	inst.BackgroundTransparency = 1
+	local img = Kit.new("ImageLabel", {
+		Name = "Moldura",
+		BackgroundTransparency = 1,
+		Size = UDim2.fromScale(1, 1),
+		ScaleType = Enum.ScaleType.Slice,
+		SliceCenter = Rect.new(8, 8, 16, 16),
+		SliceScale = (px or Kit.PX) * Kit.scale,
+		ImageColor3 = tint or Color3.new(1, 1, 1),
+		ZIndex = 0,
 		Parent = inst,
 	})
+	Sprites.apply(img, key)
+	return img
 end
 
-function Kit.vgrad(inst: Instance, base: Color3, light: number?, dark: number?)
-	Kit.gradient(inst, base:Lerp(Color3.new(1, 1, 1), light or 0.18), base:Lerp(Color3.new(0, 0, 0), dark or 0.22))
-end
-
-function Kit.pill(inst: Instance)
-	Kit.new("UICorner", { CornerRadius = UDim.new(0.5, 0), Parent = inst })
+function Kit.rarityKey(rarity: string?): string
+	local map = { comum = "r3", raro = "r3", r3 = "r3", r4 = "r4", r5 = "r5", mitico = "mitico", secreto = "secreto", divino = "divino" }
+	return "ui_card_" .. (map[rarity or "r3"] or "r3")
 end
 
 function Kit.stroke(inst: Instance, color: Color3?, thickness: number?, transparency: number?)
@@ -159,14 +175,24 @@ function Kit.frame(parent: Instance, r: { number }, color: Color3?, transparency
 	return f
 end
 
--- Painel padrão: vidro escuro arredondado com degradê e borda clara translúcida.
+-- Painel padrão: moldura em pixel art. opts.skin escolhe a moldura (ui_panel, ui_panel_dark,
+-- ui_inset, ui_title, ui_card_*); opts.color (sem skin) usa a moldura tingível de botão.
 function Kit.panel(parent: Instance, r: { number }, opts: any?): Frame
 	opts = opts or {}
-	local base = opts.color or Kit.theme.panel
-	local f = Kit.frame(parent, r, base, opts.transparency or 0.08, opts.name)
-	Kit.corner(f, opts.corner or 18)
-	Kit.vgrad(f, base, 0.12, 0.25)
-	Kit.stroke(f, opts.stroke or Color3.fromRGB(255, 255, 255), opts.thickness or 2, opts.strokeT or (opts.stroke and 0 or 0.78))
+	local f = Kit.frame(parent, r, Kit.theme.panel, 1, opts.name)
+	local key = opts.skin
+	if not key then
+		if opts.color == nil or opts.color == Kit.theme.panel then
+			key = "ui_panel"
+		elseif opts.color == Kit.theme.panelDark then
+			key = "ui_panel_dark"
+		end
+	end
+	if key then
+		Kit.skin(f, key, nil, opts.px)
+	else
+		Kit.skin(f, "ui_btn", opts.color, opts.px or 2)
+	end
 	return f
 end
 
@@ -198,34 +224,28 @@ function Kit.text(parent: Instance, r: { number }, text: string, opts: any?): Te
 	return t
 end
 
--- Botão arredondado com degradê, brilho no topo e sombra embaixo.
+-- Botão em pixel art: moldura de tecla tingida com a cor, texto em Luckiest Guy com contorno.
 function Kit.button(parent: Instance, r: { number }, text: string, color: Color3, opts: any?): TextButton
 	opts = opts or {}
-	local radius = opts.corner or math.min(18, r[4] / 2)
-	local shadow = Kit.frame(parent, { r[1], r[2] + 5, r[3], r[4] }, color:Lerp(Color3.new(0, 0, 0), 0.55), 0, "Sombra_" .. text)
-	Kit.corner(shadow, radius)
 	local b = Kit.new("TextButton", {
 		Name = opts.name or ("Botao_" .. text),
-		BackgroundColor3 = color,
-		AutoButtonColor = true,
+		BackgroundTransparency = 1,
+		AutoButtonColor = false,
 		BorderSizePixel = 0,
 		Text = "",
 		Parent = parent,
 	})
 	place(b, r)
-	Kit.corner(b, radius)
-	Kit.vgrad(b, color, 0.28, 0.2)
-	Kit.stroke(b, color:Lerp(Color3.new(0, 0, 0), 0.6), 2)
-	local gloss = Kit.frame(b, { 6, 4, r[3] - 12, math.floor(r[4] * 0.42) }, Color3.new(1, 1, 1), 0.78, "Brilho")
-	Kit.corner(gloss, math.max(4, radius - 4))
+	local px = r[4] < 60 and 2 or Kit.PX
+	Kit.skin(b, "ui_btn", color, px)
 	local h = r[4]
 	local iconW = 0
 	if opts.icon then
 		local s = opts.iconSize or (h - 18)
-		Kit.icon(b, { 12, (h - s) / 2, s, s }, opts.icon)
+		Kit.icon(b, { 12, (h - s) / 2 - px, s, s }, opts.icon)
 		iconW = s + 8
 	end
-	Kit.text(b, { 8 + iconW, 0, r[3] - 16 - iconW, h }, text, {
+	Kit.text(b, { 8 + iconW, -px * 1.5, r[3] - 16 - iconW, h }, text, {
 		size = opts.textSize or 22,
 		align = opts.align or Enum.TextXAlignment.Center,
 		color = opts.textColor,
@@ -256,11 +276,11 @@ function Kit.crop(parent: Instance, r: { number }, key: string, crop: { number }
 	return img
 end
 
--- Barra com fundo, preenchimento e texto opcional. Retorna o frame de preenchimento.
+-- Barra em pixel art: trilho rebaixado, preenchimento chapado com faixa de luz e sombra.
+-- Retorna o frame de preenchimento (Size em escala, 0..1).
 function Kit.bar(parent: Instance, r: { number }, pct: number, fill: Color3, back: Color3, label: string?, textSize: number?): (Frame, TextLabel?)
 	local bg = Kit.frame(parent, r, back, 0, "Barra")
-	Kit.pill(bg)
-	Kit.stroke(bg, Kit.theme.outline, 2)
+	Kit.stroke(bg, Kit.theme.outline, 3)
 	local f = Kit.new("Frame", {
 		Name = "Fill",
 		BackgroundColor3 = fill,
@@ -268,8 +288,11 @@ function Kit.bar(parent: Instance, r: { number }, pct: number, fill: Color3, bac
 		Size = UDim2.new(math.clamp(pct, 0, 1), 0, 1, 0),
 		Parent = bg,
 	})
-	Kit.pill(f)
-	Kit.vgrad(f, fill, 0.3, 0.2)
+	local band = math.max(2, math.floor(r[4] / 5))
+	Kit.new("Frame", { Name = "Luz", BackgroundColor3 = fill:Lerp(Color3.new(1, 1, 1), 0.45), BorderSizePixel = 0,
+		Position = UDim2.fromOffset(0, Kit.S(band * 0.5)), Size = UDim2.new(1, 0, 0, Kit.S(band)), Parent = f })
+	Kit.new("Frame", { Name = "Sombra", BackgroundColor3 = fill:Lerp(Color3.new(0, 0, 0), 0.35), BorderSizePixel = 0,
+		Position = UDim2.new(0, 0, 1, -Kit.S(band)), Size = UDim2.new(1, 0, 0, Kit.S(band)), Parent = f })
 	local t = nil
 	if label then
 		t = Kit.text(bg, { 0, 0, r[3], r[4] }, label, { size = textSize or math.floor(r[4] * 0.75), align = Enum.TextXAlignment.Center, name = "Valor" })
@@ -277,20 +300,16 @@ function Kit.bar(parent: Instance, r: { number }, pct: number, fill: Color3, bac
 	return f, t
 end
 
--- Janela modal no estilo do jogo: placa dourada de título e botão vermelho de fechar.
+-- Janela modal em pixel art: moldura dourada, placa de título de madeira e botão de fechar.
 -- Retorna (janela, área de conteúdo, botão fechar); quem chama conecta os eventos.
 function Kit.window(parent: Instance, title: string, r: { number }): (Frame, Frame, TextButton)
-	local shade = Kit.frame(parent, { -2000, -2000, 6000, 6000 }, Color3.new(0, 0, 0), 0.45, "Sombra")
-	local win = Kit.panel(parent, r, { name = "Janela", color = Kit.theme.panel, corner = 28, transparency = 0 })
+	Kit.frame(parent, { -2000, -2000, 6000, 6000 }, Color3.fromRGB(8, 6, 18), 0.35, "Sombra")
+	local win = Kit.panel(parent, r, { name = "Janela", skin = "ui_panel", px = 4 })
 	win.ZIndex = 5
-	local inner = Kit.frame(win, { 18, 70, r[3] - 36, r[4] - 88 }, Kit.theme.inset, 0.35, "Conteudo")
-	Kit.corner(inner, 20)
-	local plate = Kit.frame(win, { r[3] / 2 - 280, -30, 560, 76 }, Kit.theme.gold, 0, "Titulo")
-	Kit.pill(plate)
-	Kit.vgrad(plate, Kit.theme.gold, 0.3, 0.25)
-	Kit.stroke(plate, Kit.theme.goldDark, 3)
-	Kit.text(plate, { 0, 0, 560, 76 }, title, { size = 40, align = Enum.TextXAlignment.Center })
-	local close = Kit.button(win, { r[3] - 62, -22, 68, 68 }, "X", Kit.theme.red, { textSize = 34, name = "Fechar", corner = 34 })
+	local inner = Kit.panel(win, { 24, 76, r[3] - 48, r[4] - 100 }, { name = "Conteudo", skin = "ui_inset" })
+	local plate = Kit.panel(win, { r[3] / 2 - 260, -34, 520, 84 }, { name = "Titulo", skin = "ui_title", px = 4 })
+	Kit.text(plate, { 0, -4, 520, 84 }, title, { size = 40, align = Enum.TextXAlignment.Center, color = Kit.theme.textGold })
+	local close = Kit.button(win, { r[3] - 66, -24, 72, 72 }, "X", Kit.theme.red, { textSize = 34, name = "Fechar" })
 	return win, inner, close
 end
 

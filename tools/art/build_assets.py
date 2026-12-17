@@ -21,6 +21,7 @@ sys.path.insert(0, str(HERE))
 
 import heroes  # noqa: E402
 import icons  # noqa: E402
+import ui_frames  # noqa: E402
 import world  # noqa: E402
 
 
@@ -61,6 +62,7 @@ def collect() -> dict[str, Image.Image]:
     sprites.update(heroes.build_all())
     sprites.update(world.build_all())
     sprites.update(icons.build_all())
+    sprites.update(ui_frames.build_all())
     final_dir = ROOT / "assets" / "final"
     if final_dir.is_dir():
         for f in sorted(final_dir.glob("*.png")):

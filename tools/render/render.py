@@ -15,16 +15,55 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
 FONT = ROOT / "tools/render/fonts/Fredoka.ttf"  # equivalente local da Fredoka One do Roblox
+FONT_TITLE = ROOT / "tools/render/fonts/LuckiestGuy.ttf"  # Luckiest Guy (nativa do Roblox)
 
 
 @lru_cache(maxsize=None)
 def font(size: int, bold: bool = True):
+    if bold:
+        return ImageFont.truetype(str(FONT_TITLE), max(6, int(size)))
     f = ImageFont.truetype(str(FONT), max(6, int(size)))
     try:
-        f.set_variation_by_name("Bold" if bold else "SemiBold")
+        f.set_variation_by_name("Bold")
     except Exception:
         pass
     return f
+
+
+def nine_slice(im: Image.Image, center, scale: float, w: int, h: int) -> Image.Image:
+    """Emula ScaleType.Slice do Roblox: cantos fixos (×scale), bordas e miolo esticados."""
+    l, t, r, b = center
+    W, H = im.size
+    rr, bb = W - r, H - b
+    L, T, R, B = [max(0, int(round(v * scale))) for v in (l, t, rr, bb)]
+    if L + R > w:
+        k = w / max(1, L + R)
+        L, R = int(L * k), int(R * k)
+    if T + B > h:
+        k = h / max(1, T + B)
+        T, B = int(T * k), int(B * k)
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    xs_src = [(0, l), (l, r), (r, W)]
+    ys_src = [(0, t), (t, b), (b, H)]
+    xs_dst = [(0, L), (L, w - R), (w - R, w)]
+    ys_dst = [(0, T), (T, h - B), (h - B, h)]
+    for (sy0, sy1), (dy0, dy1) in zip(ys_src, ys_dst):
+        for (sx0, sx1), (dx0, dx1) in zip(xs_src, xs_dst):
+            if sx1 <= sx0 or sy1 <= sy0 or dx1 <= dx0 or dy1 <= dy0:
+                continue
+            piece = im.crop((sx0, sy0, sx1, sy1)).resize((dx1 - dx0, dy1 - dy0), Image.NEAREST)
+            out.paste(piece, (dx0, dy0))
+    return out
+
+
+def tint(im: Image.Image, c) -> Image.Image:
+    if not c or tuple(c) == (255, 255, 255):
+        return im
+    r, g, b, a = im.split()
+    r = r.point(lambda v: v * c[0] // 255)
+    g = g.point(lambda v: v * c[1] // 255)
+    b = b.point(lambda v: v * c[2] // 255)
+    return Image.merge("RGBA", (r, g, b, a))
 
 
 def gradient_fill(size, box, top, bottom, alpha):
@@ -115,7 +154,10 @@ def draw_op(canvas: Image.Image, op):
                 im = im.transpose(Image.FLIP_LEFT_RIGHT)
             tw, th = int(round(w)), int(round(h))
             px, py = round(x), round(y)
-            if op.get("scaleType") == "Fit":
+            im = tint(im, op.get("tint"))
+            if op.get("scaleType") == "Slice" and tw > 0 and th > 0:
+                im = nine_slice(im, op["sliceCenter"], op.get("sliceScale", 1), tw, th)
+            elif op.get("scaleType") == "Fit":
                 k = min(w / im.width, h / im.height)
                 tw, th = max(1, int(im.width * k)), max(1, int(im.height * k))
                 px, py = round(x + (w - tw) / 2), round(y + (h - th) / 2)
@@ -149,8 +191,9 @@ def draw_op(canvas: Image.Image, op):
                 sw, sc = 1, (12, 10, 24, 255)
             else:
                 sw, sc = 0, (0, 0, 0, 0)
-            # Fredoka: compensa a linha de base para centralizar como no Roblox
-            d.text((round(tx), round(ty + i * lh + (lh - op["textSize"]) / 2 - op["textSize"] * 0.12)), line, font=f,
+            # compensa a linha de base de cada fonte para centralizar como no Roblox
+            base = 0.02 if op.get("bold", True) else 0.12
+            d.text((round(tx), round(ty + i * lh + (lh - op["textSize"]) / 2 - op["textSize"] * base)), line, font=f,
                     fill=rgba(op["textColor"]), stroke_width=sw, stroke_fill=sc)
     clip = op.get("clip")
     if clip:

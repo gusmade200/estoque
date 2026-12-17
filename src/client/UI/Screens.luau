@@ -59,10 +59,11 @@ local function unitTile(parent: Instance, r: { number }, inst: any, opts: any?):
 	local rc = rarityColor(def.rarity)
 	local b = Kit.new("TextButton", { Name = "Unidade_" .. inst.instanceId, Text = "", BorderSizePixel = 0, BackgroundColor3 = elementColor(def.element), Parent = parent })
 	Kit.place(b, r)
-	Kit.corner(b, 18)
-	Kit.vgrad(b, elementColor(def.element), 0.05, 0.6)
-	Kit.stroke(b, opts.selected and T.cyan or rc, opts.selected and 4 or 3)
 	local w, h = r[3], r[4]
+	local _ = rc
+	Kit.skin(b, opts.selected and "ui_card_secreto" or Kit.rarityKey(def.rarity), nil, 2)
+	-- fundo do elemento dentro da moldura (chapado, mais escuro)
+	Kit.frame(b, { 8, 8, w - 16, h - 48 }, elementColor(def.element):Lerp(T.inset, 0.55), 0, "FundoElemento")
 	Kit.icon(b, { 6, 6, w - 12, h - 44 }, unitSprite(inst.unitId, inst.awakened))
 	Kit.icon(b, { 8, 8, 26, 26 }, "el_" .. def.element)
 	local lvl = "Nv " .. inst.level .. (((inst.enhancement or 0) > 0) and ("  +" .. inst.enhancement) or "")
@@ -70,9 +71,8 @@ local function unitTile(parent: Instance, r: { number }, inst: any, opts: any?):
 	if inst.awakened then
 		Kit.text(b, { w - 60, h - 66, 54, 22 }, "DESP.", { size = 12, color = T.cyan, align = Enum.TextXAlignment.Right })
 	end
-	local strip = Kit.frame(b, { 0, h - 40, w, 40 }, T.panelDark, 0.15, "Faixa")
-	Kit.corner(strip, 16)
-	local nameLabel = Kit.text(strip, { 8, 0, w - 16, 40 }, def.displayName, { size = 13, align = Enum.TextXAlignment.Center })
+	local strip = Kit.frame(b, { 8, h - 42, w - 16, 34 }, T.outline, 0.2, "Faixa")
+	local nameLabel = Kit.text(strip, { 4, 0, w - 24, 34 }, def.displayName, { size = 13, align = Enum.TextXAlignment.Center })
 	nameLabel.TextScaled = #def.displayName > 12 -- nomes longos encolhem para caber
 	local lim = Kit.new("UITextSizeConstraint", { MaxTextSize = Kit.S(13 * Kit.textScale), Parent = nameLabel })
 	lim.Name = "Limite"
@@ -238,11 +238,13 @@ function Screens.modes(root: Instance, vm: any): any
 	local function modeCard(r: { number }, id: string, lines: { string }, cta: string, enabled: boolean)
 		local info = (ModesConfig.info :: any)[id]
 		local col = Kit.rgb(info.color)
-		local card = Kit.panel(inner, r, { color = col:Lerp(T.panelDark, 0.55), name = "Modo_" .. id, stroke = col })
+		local card = Kit.panel(inner, r, { skin = "ui_panel", name = "Modo_" .. id })
+		local head = Kit.frame(card, { 12, 12, r[3] - 24, 120 }, col:Lerp(T.outline, 0.45), 0, "Cabecalho")
+		Kit.new("Frame", { Name = "Friso", BackgroundColor3 = col, BorderSizePixel = 0, Position = UDim2.new(0, 0, 1, -Kit.S(6)), Size = UDim2.new(1, 0, 0, Kit.S(6)), Parent = head })
 		Kit.icon(card, { 24, 24, 72, 72 }, info.icon)
 		Kit.text(card, { 110, 22, r[3] - 130, 44 }, Kit.upper(info.name), { size = 28, color = T.textGold })
 		Kit.text(card, { 110, 66, r[3] - 130, 64 }, info.desc, { size = 14, color = T.text, wrap = true, valign = Enum.TextYAlignment.Top, bold = false })
-		local y = 140
+		local y = 150
 		for _, line in lines do
 			Kit.text(card, { 24, y, r[3] - 48, 30 }, line, { size = 16, color = T.textDim })
 			y += 34
@@ -259,6 +261,28 @@ function Screens.modes(root: Instance, vm: any): any
 		("Cura de %d%% entre ondas"):format(ModesConfig.infinito.healBetweenWaves * 100),
 		"Sair a qualquer momento = levar tudo",
 	}, "COMEÇAR", true)
+	-- marcos de onda (recompensa em gemas) e inimigos que aparecem
+	local inf = refs.modes.infinito.Parent
+	Kit.text(inf, { 24, 290, 512, 30 }, "MARCOS DE ONDA", { size = 18, color = T.textGold })
+	local marks = {}
+	for wave in ModesConfig.infinito.milestones do
+		table.insert(marks, wave)
+	end
+	table.sort(marks)
+	for i, wave in marks do
+		local cx = 24 + ((i - 1) % 3) * 172
+		local cy = 326 + math.floor((i - 1) / 3) * 92
+		local chip = Kit.panel(inf, { cx, cy, 160, 82 }, { skin = best >= wave and "ui_card_r5" or "ui_panel_dark", px = 2, name = "Marco_" .. wave })
+		Kit.text(chip, { 0, 6, 160, 34 }, ("ONDA %d"):format(wave), { size = 18, align = Enum.TextXAlignment.Center, color = best >= wave and T.textGold or T.text })
+		Kit.icon(chip, { 30, 44, 28, 28 }, "icon_gema")
+		Kit.text(chip, { 62, 42, 90, 32 }, tostring(ModesConfig.infinito.milestones[wave]), { size = 16 })
+	end
+	Kit.text(inf, { 24, 518, 512, 30 }, "INIMIGOS", { size = 18, color = T.textGold })
+	local shelf = Kit.panel(inf, { 24, 554, 512, 150 }, { skin = "ui_inset", name = "Inimigos" })
+	local foes = { "slime_tide", "imp_ember", "golem_rock", "wisp_dawn", "shade_hollow", "guardian_abyss" }
+	for i, key in foes do
+		Kit.icon(shelf, { 14 + (i - 1) * 82, 22, 78, 110 }, key)
+	end
 
 	-- História: capítulo atual e próxima fase
 	local nextCh, nextSt = 1, 1
@@ -273,16 +297,15 @@ function Screens.modes(root: Instance, vm: any): any
 	-- trilha de fases do capítulo
 	local ch = vm.chapter or nextCh
 	local chapter = ModesConfig.historia.chapters[ch]
-	Kit.text(storyCard, { 24, 136, 400, 30 }, ("Cap. %d — %s"):format(ch, chapter.name), { size = 16, color = T.textDim })
+	Kit.text(storyCard, { 24, 160, 400, 30 }, ("Cap. %d — %s"):format(ch, chapter.name), { size = 16, color = T.textDim })
 	for st = 1, ModesConfig.historia.stagesPerChapter do
 		local key = Modes.stageKey(ch, st)
 		local open = Modes.storyUnlocked(prog, ch, st)
 		local stars = prog.historia.stars[key] or 0
 		local isBoss = st == ModesConfig.historia.stagesPerChapter
 		local node = Kit.new("TextButton", { Name = "Fase_" .. key, Text = "", BorderSizePixel = 0, BackgroundColor3 = open and (isBoss and T.red or T.blue) or T.inset, Parent = storyCard })
-		Kit.place(node, { 440 + (st - 1) * 86, 120, 72, 72 })
-		Kit.pill(node)
-		Kit.stroke(node, open and T.gold or T.outline, 3)
+		Kit.place(node, { 440 + (st - 1) * 86, 140, 72, 72 })
+		Kit.skin(node, open and (isBoss and "ui_card_mitico" or "ui_card_r5") or "ui_panel_dark", nil, 2)
 		Kit.text(node, { 0, 0, 72, 60 }, isBoss and "!" or tostring(st), { size = 24, align = Enum.TextXAlignment.Center })
 		if stars > 0 then
 			Kit.text(node, { 0, 50, 72, 20 }, string.rep("*", stars), { size = 16, color = T.textGold, align = Enum.TextXAlignment.Center })

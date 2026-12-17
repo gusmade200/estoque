@@ -101,6 +101,12 @@ local function walk(inst, px, py, pw, ph, depth, clip)
 		op.rectSize = { inst.ImageRectSize.X, inst.ImageRectSize.Y }
 		op.imageT = inst.ImageTransparency
 		op.scaleType = inst.ScaleType.Name
+		op.tint = color(inst.ImageColor3)
+		if op.scaleType == "Slice" then
+			local sc = inst.SliceCenter
+			op.sliceCenter = { sc.Min.X, sc.Min.Y, sc.Max.X, sc.Max.Y }
+			op.sliceScale = inst.SliceScale
+		end
 	end
 	table.insert(ops, op)
 	local childClip = clip

@@ -82,13 +82,9 @@ local function buildNav(root: Instance, refs: any)
 		local b = Kit.new("TextButton", { Name = "Nav_" .. item.id, BackgroundColor3 = (T.nav :: any)[item.id], Text = "", BorderSizePixel = 0, Parent = root })
 		Kit.place(b, { 22, y, 136, 120 })
 		local c = (T.nav :: any)[item.id]
-		Kit.corner(b, 26)
-		Kit.vgrad(b, c, 0.3, 0.25)
-		Kit.stroke(b, c:Lerp(Color3.new(0, 0, 0), 0.6), 3)
-		local gl = Kit.frame(b, { 8, 6, 120, 44 }, Color3.new(1, 1, 1), 0.8, "Brilho")
-		Kit.corner(gl, 20)
-		Kit.icon(b, { 36, 10, 64, 64 }, item.icon)
-		Kit.text(b, { 0, 76, 136, 30 }, item.label, { size = 16, align = Enum.TextXAlignment.Center })
+		Kit.skin(b, "ui_btn", c)
+		Kit.icon(b, { 36, 8, 64, 64 }, item.icon)
+		Kit.text(b, { 0, 72, 136, 30 }, item.label, { size = 16, align = Enum.TextXAlignment.Center })
 		refs.nav[item.id] = b
 	end
 end
@@ -266,12 +262,9 @@ local function buildBonds(root: Instance, vm: any, refs: any)
 		local bond = Bonds.get(id)
 		local chip = Kit.new("TextButton", { Name = "Vinculo_" .. id, BackgroundColor3 = T.panelDark, Text = "", BorderSizePixel = 0, Parent = root })
 		Kit.place(chip, { x, 772, 390, 44 })
-		Kit.pill(chip)
-		Kit.vgrad(chip, T.panelLight, 0.1, 0.3)
-		Kit.stroke(chip, T.gold, 2)
+		Kit.skin(chip, "ui_card_r5", nil, 2)
 		for i, uid in bond.unitIds do
-			local box = Kit.frame(chip, { 4 + (i - 1) * 40, 4, 36, 36 }, T.panelLight, 0, "Rosto")
-			Kit.pill(box)
+			local box = Kit.frame(chip, { 6 + (i - 1) * 40, 6, 34, 32 }, T.inset, 0, "Rosto")
 			Kit.crop(box, { 0, 0, 36, 36 }, uid, HUD.faceCrop)
 		end
 		Kit.text(chip, { 90, 0, 296, 44 }, Kit.upper(bond.name), { size = 12 })
@@ -288,14 +281,12 @@ local function buildCard(root: Instance, u: any, x: number, selected: boolean, r
 	local border = selected and T.cyan or (T.rarity :: any)[rarity]
 	local card = Kit.new("TextButton", { Name = "Cartao_" .. u.uid, BackgroundColor3 = T.panelDark, Text = "", BorderSizePixel = 0, Parent = root })
 	Kit.place(card, { x, 826, 362, 236 })
-	Kit.corner(card, 22)
-	Kit.vgrad(card, T.panel, 0.08, 0.3)
-	Kit.stroke(card, border, selected and 4 or 3)
+	Kit.skin(card, selected and "ui_card_secreto" or Kit.rarityKey(rarity))
+	local _ = border
 	-- retrato
-	local pf = Kit.frame(card, { 10, 10, 136, 160 }, T.inset, 0, "Retrato")
-	Kit.corner(pf, 16)
 	local einfo = (Elements.info :: any)[u.element]
-	Kit.vgrad(pf, einfo and Kit.rgb(einfo.color) or T.inset, 0, 0.55)
+	local pf = Kit.frame(card, { 14, 14, 132, 156 }, einfo and Kit.rgb(einfo.color):Lerp(T.inset, 0.7) or T.inset, 0, "Retrato")
+	Kit.stroke(pf, T.outline, 3)
 	Kit.crop(pf, { 0, 0, 136, 160 }, spriteKey(u), { 24, 4, 51, 60 })
 	Kit.icon(card, { 14, 14, 30, 30 }, "el_" .. u.element)
 	if (u.enhancement or 0) > 0 then
@@ -333,11 +324,7 @@ end
 local function buildInvoke(root: Instance, refs: any)
 	local b = Kit.new("TextButton", { Name = "Invocar", BackgroundColor3 = Color3.fromRGB(232, 176, 56), Text = "", BorderSizePixel = 0, Parent = root })
 	Kit.place(b, { 1690, 836, 212, 220 })
-	Kit.corner(b, 34)
-	Kit.vgrad(b, Color3.fromRGB(240, 170, 50), 0.35, 0.25)
-	Kit.stroke(b, Color3.fromRGB(120, 70, 10), 4)
-	local gl = Kit.frame(b, { 10, 8, 192, 80 }, Color3.new(1, 1, 1), 0.78, "Brilho")
-	Kit.corner(gl, 28)
+	Kit.skin(b, "ui_btn", Color3.fromRGB(240, 176, 56), 4)
 	Kit.icon(b, { 46, 22, 120, 120 }, "icon_orb")
 	Kit.text(b, { 0, 148, 212, 48 }, "INVOCAR", { size = 26, align = Enum.TextXAlignment.Center })
 	refs.invoke = b
