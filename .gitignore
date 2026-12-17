@@ -1,0 +1,8 @@
+*.rbxl
+*.rbxlx
+*.rbxl.lock
+build/
+venv/
+__pycache__/
+*.db
+sourcemap.json
